@@ -1,0 +1,5 @@
+# Tool calls run on Lewis's cloud dev box through a self-hosted worker (box/), because QA needs
+# the Docker stack and named environments that only the box has.
+name: trybe-cloud-box
+config:
+  type: self_hosted

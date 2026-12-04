@@ -72,3 +72,9 @@ Not overridden, because nothing in them depends on the environment: `issues`, `p
 `skills/UPSTREAM` holds the trybe commit the overrides were last synced to. Run
 `./check-drift.sh` to list trybe commits since then that touch an overridden skill, port what
 matters, then record the new base as the script's header says.
+
+## PR reviewer (Managed Agents)
+
+`pr-reviewer/` holds a Claude Managed Agents agent that reviews and QAs Lewis's trybe PRs on his
+cloud box and approves only when QA passes. It isn't linked into `~/.claude`. Setup is in
+[`pr-reviewer/README.md`](pr-reviewer/README.md).

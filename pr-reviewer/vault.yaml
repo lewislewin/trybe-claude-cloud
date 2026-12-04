@@ -1,0 +1,4 @@
+# The container only. Credentials are added with `ant beta:vaults:credentials create`
+# (README.md, step 3) and never live in this repo.
+type: vault
+display_name: Trybe PR reviewer

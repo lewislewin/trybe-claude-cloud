@@ -1,0 +1,24 @@
+# systemd user unit for the self-hosted Managed Agents worker on the cloud box.
+# Install (on the box, as yourself):
+#   mkdir -p ~/.config/systemd/user ~/.config/pr-reviewer
+#   cp pr-reviewer-worker.service ~/.config/systemd/user/
+#   printf 'ANTHROPIC_ENVIRONMENT_ID=env_...\nANTHROPIC_ENVIRONMENT_KEY=sk-ant-oat01-...\n' > ~/.config/pr-reviewer/worker.env
+#   chmod 600 ~/.config/pr-reviewer/worker.env
+#   systemctl --user daemon-reload && systemctl --user enable --now pr-reviewer-worker
+#   sudo loginctl enable-linger "$USER"     # keep it running with nobody logged in
+#   journalctl --user -u pr-reviewer-worker -f
+[Unit]
+Description=Trybe PR reviewer: Managed Agents self-hosted worker
+After=network-online.target docker.service
+
+[Service]
+EnvironmentFile=%h/.config/pr-reviewer/worker.env
+# A login shell, so the agent's bash gets the same PATH (docker, node, bun) as an SSH session.
+ExecStart=/bin/bash -lc 'exec ant beta:worker poll --workdir "$HOME" --log-format json'
+Restart=always
+RestartSec=10
+KillSignal=SIGTERM
+TimeoutStopSec=120
+
+[Install]
+WantedBy=default.target

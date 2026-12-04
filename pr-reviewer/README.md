@@ -1,154 +1,132 @@
 # Trybe PR reviewer (Claude Managed Agents)
 
 An agent on Claude Managed Agents that reviews and QAs Lewis's `trybeapp/trybe` pull requests,
-and approves one only when the review finds nothing blocking and a full QA passes.
+and approves them as `trybe-bot[bot]` only when the review finds nothing blocking and a full QA
+passes. Everything is set up in the Claude Console. These files are the same configuration as
+text, so it can also be applied with `ant apply`.
 
 ```
-CI goes green on a non-draft PR by lewislewin   (or Lewis comments /review)
+schedule (every 30 min, weekdays 8-19)  or  a session started by hand ("Review PR 1234")
         │
-GitHub Actions: pr-reviewer.yml ── review.py ── starts a session ──► Managed Agents (agent loop)
-        │                                                                   │ tool calls
-        │                                                      cloud box worker (box/): bash, files,
-        │                                                      named env rv<n>, Docker stack, Chromium
-        │                                                                   │ MCP calls (vault credentials)
-        │                                              GitHub · Linear · Grafana · Sentry · investigations
+Managed Agents session (agent loop at Anthropic)
+        │ bash/file tools                         │ MCP tools (vault credentials)
+cloud box worker: named env rv<n>,         GitHub as trybe-bot · Linear (read) · Grafana
+Docker stack, Chromium                     Sentry · Trybe investigations
         │
-        └─ reads the verdict, re-checks head SHA + CI, then APPROVE / REQUEST_CHANGES / COMMENT
-           with the approver account's token (the agent never has it)
+QA comment on the PR, then one review: APPROVE / REQUEST_CHANGES / COMMENT
 ```
 
-## Why it's built this way
+## Decisions built in
 
-- **QA runs on your cloud box.** Your Quick Wins QA routine runs the full Docker stack (MySQL,
-  MongoDB, Elasticsearch, four APIs, the app) and drives it in Chromium. That stack doesn't fit in
-  a Managed Agents cloud sandbox, so the environment is `self_hosted`: the agent loop runs at
-  Anthropic, and its tool calls run on the box through `ant beta:worker poll`. Each review gets
-  its own named env, `rv<PR number>`, built from the PR merged into `main`. Anyone at Trybe can
-  open it while the review runs.
-- **Approval isn't up to the model.** The agent posts its review and QA report as comments and
-  ends with a JSON verdict. `review.py` approves only if the verdict says approve, QA passed,
-  there are no blocking findings, risk isn't high, the head SHA hasn't moved, and CI's `Status`
-  check is green on that SHA. Anything else gets REQUEST_CHANGES or COMMENT. The approve-capable
-  token lives only in the Actions secret.
-- **High-risk PRs always go to a person:** money, PMS and other integrations, sign-in and
-  permissions, and migrations that rewrite data. To change that, edit "The verdict" in `agent.md`
-  and the `risk` check in `review.py`.
-- **The skills come from the checkout.** The agent reads `.agents/skills/{review,qa,scope-qa,run-app}`
-  from `~/trybe` on the box. They are the upstream versions, written for a laptop or box, not the
-  cloud-session overrides in this repo. When trybe updates them, the reviewer picks that up.
+- **QA runs on your cloud box.** A full QA needs the Docker stack and a browser, which don't fit
+  in a Managed Agents cloud sandbox. The environment is self-hosted: the agent loop runs at
+  Anthropic, and its bash and file tools run on the box through a worker
+  (`box/pr-reviewer-worker.service`).
+- **Claude approves, as trybe-bot.** The GitHub MCP server is connected with a trybe-bot token
+  that can review and comment but has no Contents write, so it can't push or merge.
+- **Approval rules** (in the system prompt): approve only when QA passed, nothing is blocking,
+  CI's `Status` passed, risk isn't high, and the head SHA hasn't moved. High risk means money,
+  integrations, sign-in or permissions, or a data-rewriting migration; those always get a COMMENT
+  for a person to approve.
+- **Skills come from the box's checkout** (`~/trybe/.agents/skills/{review,qa,scope-qa,run-app}`),
+  so trybe's updates reach the reviewer.
 
-## Files
+## Setup in the Console
 
-| File | What it is |
+### 1. Environment (Environments → New)
+
+- Name: `trybe-cloud-box`
+- Type: **Self-hosted**
+- Generate an **environment key** on its page. It goes on the box in step 5.
+
+### 2. Vault (Vaults → New): `Trybe PR reviewer`
+
+Add one credential per MCP server. Each matches its server by URL.
+
+| Server URL | Credential |
 |---|---|
-| `agent.md` | The agent: model, tools, MCP servers, system prompt. Synced with `ant apply`. |
-| `environment.yaml` | The self-hosted environment. |
-| `vault.yaml` | The vault (container only). Credentials are added by hand, below. |
-| `box/pr-reviewer-worker.service` | systemd user unit that runs the worker on the box. |
-| `github/pr-reviewer.yml` | The trigger. Goes in trybe as `.github/workflows/pr-reviewer.yml`. |
-| `github/review.py` | Runs the session and decides the review. Goes in trybe as `.github/pr-reviewer/review.py`. |
+| `https://api.githubcopilot.com/mcp/` | trybe-bot, see "GitHub as trybe-bot" below |
+| `https://mcp.linear.app/mcp` | Connect (OAuth) as you. The agent only has read tools on |
+| Grafana Cloud (from the MCP directory) | Connect with a **Viewer** account, so it can't change dashboards, alerts or incidents |
+| `https://mcp.sentry.dev/mcp` | Connect (OAuth) |
+| `https://api.try.be/shop/mcp/investigations` | Bearer token: a personal access token, as for `bin/trybe-data` |
 
-## Setup
+### 3. Agent (Agents → New agent)
 
-### 1. An approver account on GitHub
+| Field | Value |
+|---|---|
+| Name | `Trybe PR reviewer` |
+| Model | `claude-opus-5-5`, effort **High** (not Low: a QA is long, careful work) |
+| Description | Reviews and QAs Lewis's trybeapp/trybe pull requests on his cloud box, and approves them as trybe-bot only when QA passes. |
+| System prompt | Everything in `agent.md` after the second `---` |
+| Built-in tools | Agent toolset: bash, read, write, edit, glob, grep on, permission **auto**. web_search and web_fetch off |
+| MCP servers | The five above, names `github`, `linear`, `grafana`, `sentry`, `trybe-investigations`. **Always allow** on each, because nobody is watching to answer a prompt. For Linear, enable only `get_issue`, `list_comments`, `list_issues`, `get_attachment`, `extract_images`, `get_project`, `get_document` |
 
-GitHub doesn't let you approve your own PR, so the approval has to come from another account: a
-machine user in `trybeapp` (for example `trybe-review-bot`) or a GitHub App. Whether its approval
-counts toward branch protection is an org setting. **Agree this with whoever owns `trybeapp`'s
-review policy before switching it on.** Make two fine-grained tokens for that account, on
-`trybeapp/trybe` only:
+### 4. Deployment (Deployments → New)
 
-| Token | Permissions | Goes in |
-|---|---|---|
-| Agent token | Contents: read, Pull requests: read, Issues: read and write, Checks: read, Commit statuses: read, Actions: read | the vault, for the GitHub MCP server |
-| Approver token | Pull requests: read and write, Checks: read | the Actions secret `PR_REVIEWER_APPROVER_TOKEN` |
+- Agent `Trybe PR reviewer`, environment `trybe-cloud-box`, vault `Trybe PR reviewer`
+- Schedule `*/30 8-19 * * 1-5`, time zone `Europe/London`
+- Budget $60 per run (at most 3 PRs a run)
+- First message: `Sweep.`
 
-The agent token can comment but can't submit reviews, push or merge.
+To review one PR now, start a session with the same agent, environment and vault, and the
+message `Review PR 1234`.
 
-### 2. Create the agent, environment and vault
-
-Install the `ant` CLI (1.34 or later) and sign in to the Console with `ant auth login`. Fill in the
-Grafana MCP URL in `agent.md` (copy it from the Console's MCP directory or your Grafana Cloud
-connector), then, from this directory:
-
-```bash
-ant apply --dry-run -v agent.md environment.yaml vault.yaml
-```
-
-```bash
-ant apply agent.md environment.yaml vault.yaml
-```
-
-Commit the `claude-lock.json` it writes. It holds the IDs, and without it the next `ant apply`
-makes duplicates.
-
-### 3. Add the credentials to the vault
-
-In the Console (Vaults → Trybe PR reviewer), or with `ant beta:vaults:credentials create`. Each
-MCP credential matches its server by URL:
-
-| Server | URL | Credential |
-|---|---|---|
-| GitHub | `https://api.githubcopilot.com/mcp/` | `static_bearer`: the agent token from step 1 |
-| Linear | `https://mcp.linear.app/mcp` | `mcp_oauth`: connect through the Console. The agent only has read tools enabled |
-| Grafana Cloud | the URL from step 2 | A token for a **Viewer** service account, so it can't change dashboards, alerts or incidents |
-| Sentry | `https://mcp.sentry.dev/mcp` | `mcp_oauth` through the Console, as a user with read access |
-| Investigations | `https://api.try.be/shop/mcp/investigations` | `static_bearer`: a personal access token, as for `bin/trybe-data`. Every call is logged against its owner |
-
-Hosted MCP servers usually want an OAuth token, not the product's REST API key. Use the Console's
-connect flow where it's offered.
-
-### 4. Run the worker on the box
-
-Generate an environment key on the environment's page in the Console. Then, on the box:
+### 5. Worker on the box
 
 ```bash
 ./bin/dev cloud-box ssh
 ```
 
-Check that the stack and the browser work there (`./bin/dev cloud-box env up` has run at least
-once, and `node ~/trybe/.agents/skills/run-app/drive.cjs --help` runs), install `ant`, and follow
-the install comment at the top of `box/pr-reviewer-worker.service`.
+On the box: install `ant`, check that a named env and `drive.cjs` work
+(`node ~/trybe/.agents/skills/run-app/drive.cjs --help`), then follow the install comment at the
+top of `box/pr-reviewer-worker.service`, with the environment ID and key from step 1.
 
-The worker runs as you, so the agent's `bash` can do what your box login can: your `gh` and `git`
-credentials, sudo, every env on the box. The system prompt forbids writes through `gh` and pushes
-to PR branches, and the tokens that approve or post as the bot aren't on the box. If you want a
-harder boundary, run the worker as a separate Unix user with no `gh` login. That user then needs
-its own clone and named environments set up.
+The worker runs as you, so the agent's `bash` can do what your box login can, including your `gh`
+and `git` logins. The prompt forbids writing with them. For a harder boundary, run the worker as a
+separate Unix user with no `gh` login. That user then needs its own clone and env setup.
 
-### 5. Add the workflow to trybe
+## GitHub as trybe-bot
 
-Copy `github/pr-reviewer.yml` to `.github/workflows/pr-reviewer.yml` and `github/review.py` to
-`.github/pr-reviewer/review.py` in trybe, and open a PR. It runs from `main`, so it does nothing
-until it's merged. In the repository's Actions settings, add:
+trybe-bot is a GitHub App, and two things need sorting before it can approve:
 
-- secrets: `PR_REVIEWER_ANTHROPIC_API_KEY` (a Console API key), `PR_REVIEWER_APPROVER_TOKEN`;
-- variables: `PR_REVIEWER_AGENT_ID`, `PR_REVIEWER_ENVIRONMENT_ID`, `PR_REVIEWER_VAULT_ID`
-  (from `claude-lock.json`).
+1. **Permissions.** It has Contents and Actions read/write today, for releases. It also needs
+   **Pull requests: read and write**, **Issues: read and write** (PR comments), **Checks: read**
+   and **Commit statuses: read**. An org owner accepts the new permissions on the installation.
+   Check that the branch protection on `main` counts an App's approval, if you want it to.
+2. **A token that lasts.** An App installation token expires after an hour and has no refresh
+   token, and a review with QA can take longer. The vault refreshes `mcp_oauth` credentials
+   through an OAuth `token_endpoint`. So trybe-bot needs a small endpoint that answers the
+   `refresh_token` grant with a fresh installation token, narrowed to `trybeapp/trybe` and the
+   permissions above, without Contents write. The vault credential is then:
 
-### 6. First run
+   ```json
+   {
+     "display_name": "GitHub as trybe-bot",
+     "auth": {
+       "type": "mcp_oauth",
+       "mcp_server_url": "https://api.githubcopilot.com/mcp/",
+       "access_token": "<a first token from the endpoint>",
+       "expires_at": "<its expiry>",
+       "refresh": {
+         "refresh_token": "<the shared secret the endpoint checks>",
+         "client_id": "pr-reviewer",
+         "token_endpoint": "https://<trybe-bot host>/oauth/github-token",
+         "token_endpoint_auth": {"type": "none"}
+       }
+     }
+   }
+   ```
 
-Pick a small open PR of yours and comment `/review` on it. The Actions log prints the Console
-link to the session, where you can watch every tool call. Check the `## Review` and `## QA`
-comments and the review it submits before you trust it with the next one.
-
-## Using it
-
-- It reviews a PR each time CI goes green on a non-draft PR you opened. Keep a PR in draft while
-  you iterate to avoid paying for reviews of half-finished work.
-- `/review` (a comment on the PR) runs it on demand. Text after it on the same line is passed to
-  the agent as a note, for example `/review focus on the time zone handling`.
-- A push during a review queues a new one. The running one sees that the head moved and doesn't
-  approve.
+   Until that endpoint exists, a fine-grained token for a machine user works as a `static_bearer`
+   credential, with the same permissions.
 
 ## Cost and limits
 
-- Each session has a $30 spending cap (`PR_REVIEWER_BUDGET_CENTS`). At the cap it pauses, the
-  review doesn't finish, and `review.py` posts COMMENT with "Not approved". Expect a full QA to
-  cost several dollars in tokens plus session time, more for big PRs.
-- Actions stops waiting after 2 hours. The session keeps running and the box env stays up until
-  the agent cleans up. Check the Console.
-- If the box is stopped or the worker is down, the session waits for it, and Actions times out.
-  `./bin/dev cloud-box up` starts the box. The worker starts with it.
-- The tool calls that need a person (none expected) are denied automatically, because nobody
-  watches the session.
+- Each run is capped at $60. A run with nothing to review costs cents; a full QA costs several
+  dollars in tokens and session time, more for big PRs. Keep PRs in draft while you iterate.
+- If the box is stopped or the worker is down, sessions wait for it. `./bin/dev cloud-box up`
+  starts the box, and the worker starts with it.
+- A lock directory per PR and SHA on the box (`~/.trybe/pr-reviewer/<n>-<sha>`) stops two runs
+  reviewing the same commit, and stops a commit being reviewed twice. Delete it to force a
+  re-review.

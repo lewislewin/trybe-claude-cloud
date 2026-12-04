@@ -1,0 +1,21 @@
+# Every 30 minutes in working hours, look for Lewis's PRs that are ready and review them.
+# vault_ids takes the vlt_... ID: apply vault.yaml first, then copy it from claude-lock.json.
+name: Trybe PR reviewer sweep
+agent: agent.md
+environment_id: environment.yaml
+vault_ids:
+  - REPLACE_WITH_VAULT_ID
+schedule:
+  type: cron
+  expression: "*/30 8-19 * * 1-5"
+  timezone: Europe/London
+budget:
+  type: limit
+  max_list_cost:
+    currency: USD
+    amount: "6000"
+initial_events:
+  - type: user.message
+    content:
+      - type: text
+        text: Sweep.

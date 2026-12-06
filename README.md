@@ -28,6 +28,18 @@ container. If Network secrets aren't offered, set `TRYBE_DATA_MCP_TOKEN` instead
 is in this repo. Revoke the token (its `oauth_access_tokens` row) once the OAuth flow works, then
 use a claude.ai custom connector instead.
 
+## Getting into a session
+
+`bin/remote-access` puts a session on your tailnet when you ask Claude to let you in: Tailscale
+runs in userspace mode and dials out through the session's proxy, since the container takes no
+inbound connections. You then SSH in (Tailscale SSH, as `root`), attach Rex or another client,
+or open a local port with `remote-access forward <port>`. The `remote-access` skill tells Claude
+when to use it; Claude never starts it unprompted.
+
+By default `up` prints a login URL for you to approve. To skip that, set `TS_AUTHKEY` on the
+environment to an ephemeral, tagged auth key, so thrown-away containers leave the tailnet by
+themselves. Your tailnet policy needs an `ssh` rule letting you reach the device as `root`.
+
 ## What goes where
 
 | Path | Becomes | Precedence |

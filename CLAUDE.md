@@ -29,7 +29,9 @@ The trybe repo's agent guidance lives in `AGENTS.md`, which Claude Code doesn't 
   `https://api.trybe.test`. Use `curl -k --noproxy '*'` for `*.trybe.test`.
 - The containers mount `/home/user/trybe`: code must be checked out there to run, not in a worktree.
 - Only files under `/home/user/trybe` or the scratchpad open in the Claude app; send results with
-  `SendUserFile`. Nobody else can reach this session's app, so show it with screenshots.
+  `SendUserFile`. Nobody else can reach this session's app, so show it with screenshots, unless
+  I ask to get in myself: then `/home/user/trybe-claude-cloud/bin/remote-access` puts the session
+  on my tailnet for SSH and port forwarding, see the `remote-access` skill.
 - Masked, read-only production data (baskets, basket items, customers, payments):
   `/home/user/trybe-claude-cloud/bin/trybe-data`, see the `trybe-data` skill.
 - The trybe skills `ci-watch`, `scope-qa`, `qa`, `run-app`, `review`, `investigate`, `handoff`,

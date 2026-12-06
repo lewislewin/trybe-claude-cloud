@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# Puts this cloud session on Lewis's tailnet so he can SSH in or open a port from it.
+#
+# The container takes no inbound connections and reaches the internet only through an HTTPS
+# proxy, so this runs Tailscale in userspace mode: tailscaled dials out to Tailscale's control
+# plane and DERP relays through the proxy, and traffic from the tailnet arrives over that.
+#
+#   remote-access up [name]          install and start Tailscale, join the tailnet (prints a login URL)
+#   remote-access wait [seconds]     block until the login completes (default 600)
+#   remote-access status             tailnet name, IP, SSH command and anything forwarded
+#   remote-access forward <target>   share a local server on the tailnet over HTTPS (tailscale serve)
+#   remote-access unforward          stop sharing every forwarded server
+#   remote-access down               leave the tailnet and stop Tailscale
+#
+# With TS_AUTHKEY set (an environment variable on the cloud environment), `up` joins without a
+# browser login. Use an ephemeral, tagged key so dead containers leave the tailnet by themselves.
+set -euo pipefail
+
+STATE_DIR=/var/lib/tailscale
+SOCK=/var/run/tailscale/tailscaled.sock
+LOG=/var/log/tailscaled.log
+ts() { tailscale --socket="$SOCK" "$@"; }
+
+die() { echo "remote-access: $*" >&2; exit 1; }
+
+install_tailscale() {
+  command -v tailscaled >/dev/null && return
+  local arch tmp version
+  case "$(uname -m)" in
+    x86_64) arch=amd64 ;;
+    aarch64 | arm64) arch=arm64 ;;
+    *) die "unsupported architecture $(uname -m)" ;;
+  esac
+  version=$(curl -fsS 'https://pkgs.tailscale.com/stable/?mode=json' |
+    python3 -I -c 'import json,sys; print(json.load(sys.stdin)["TarballsVersion"])')
+  tmp=$(mktemp -d)
+  echo "remote-access: installing Tailscale $version" >&2
+  curl -fsSL "https://pkgs.tailscale.com/stable/tailscale_${version}_${arch}.tgz" | tar xz -C "$tmp"
+  install -m 755 "$tmp/tailscale_${version}_${arch}/tailscale" "$tmp/tailscale_${version}_${arch}/tailscaled" /usr/local/bin/
+  rm -rf "$tmp"
+}
+
+start_daemon() {
+  if [ -S "$SOCK" ] && pgrep -x tailscaled >/dev/null; then return; fi
+  mkdir -p "$STATE_DIR" "$(dirname "$SOCK")"
+  # tailscaled reads HTTPS_PROXY from the environment, which is how it gets out of the container.
+  nohup tailscaled --tun=userspace-networking --state="$STATE_DIR/tailscaled.state" \
+    --socket="$SOCK" >"$LOG" 2>&1 &
+  for _ in $(seq 1 40); do [ -S "$SOCK" ] && return; sleep 0.25; done
+  die "tailscaled did not start; see $LOG"
+}
+
+backend_state() {
+  ts status --json 2>/dev/null | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("BackendState",""))' || true
+}
+
+default_name() {
+  local id="${CLAUDE_CODE_REMOTE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-$(hostname)}}"
+  id="${id#cse_}"
+  echo "claude-$(echo "$id" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9' | tail -c 8)"
+}
+
+cmd_up() {
+  local name="${1:-$(default_name)}"
+  install_tailscale
+  start_daemon
+  if [ "$(backend_state)" = Running ]; then cmd_status; return; fi
+  local args=(up --ssh --hostname="$name" --accept-dns=false)
+  if [ -n "${TS_AUTHKEY:-}" ]; then
+    ts "${args[@]}" --auth-key="$TS_AUTHKEY" --timeout=60s
+    cmd_status
+    return
+  fi
+  # Without a key, `up` prints a login URL and waits. The login finishes in tailscaled whether or
+  # not this client is still waiting, so give up after a few seconds and hand over the URL.
+  local out
+  out=$(ts "${args[@]}" --timeout=8s 2>&1 || true)
+  local url
+  url=$(grep -oE 'https://login\.tailscale\.com/a/[A-Za-z0-9]+' <<<"$out" | head -1 || true)
+  if [ -z "$url" ]; then
+    url=$(ts status 2>/dev/null | grep -oE 'https://login\.tailscale\.com/a/[A-Za-z0-9]+' | head -1 || true)
+  fi
+  if [ "$(backend_state)" = Running ]; then cmd_status; return; fi
+  [ -n "$url" ] || die "no login URL; tailscale said: $out"
+  echo "LOGIN_URL=$url"
+  echo "Open the URL to add '$name' to the tailnet, then run: remote-access wait"
+}
+
+cmd_wait() {
+  local limit="${1:-600}" waited=0
+  while [ "$waited" -lt "$limit" ]; do
+    [ "$(backend_state)" = Running ] && { cmd_status; return; }
+    sleep 2; waited=$((waited + 2))
+  done
+  die "still $(backend_state) after ${limit}s"
+}
+
+cmd_status() {
+  local state
+  state=$(backend_state)
+  echo "state: ${state:-not running}"
+  [ "$state" = Running ] || return 0
+  ts status --json | python3 -I -c '
+import json, sys
+d = json.load(sys.stdin)
+s = d["Self"]
+name = s["DNSName"].rstrip(".")
+print("name:", name)
+print("ip:", ", ".join(s.get("TailscaleIPs", [])))
+print("ssh: ssh root@" + s["HostName"], " (or ssh root@" + name + ")")
+'
+  ts serve status 2>/dev/null | sed 's/^/serve: /' || true
+}
+
+cmd_forward() {
+  [ $# -ge 1 ] || die "usage: remote-access forward <port | http://host:port | https+insecure://host:port>"
+  [ "$(backend_state)" = Running ] || die "not on the tailnet; run remote-access up first"
+  ts serve --bg "$@"
+  cmd_status
+}
+
+cmd_unforward() { ts serve reset; echo "remote-access: stopped forwarding"; }
+
+cmd_down() {
+  if pgrep -x tailscaled >/dev/null; then
+    ts serve reset 2>/dev/null || true
+    ts logout 2>/dev/null || true
+    pkill -x tailscaled || true
+    for _ in $(seq 1 40); do pgrep -x tailscaled >/dev/null || break; sleep 0.25; done
+    pkill -9 -x tailscaled 2>/dev/null || true
+  fi
+  rm -f "$STATE_DIR/tailscaled.state"
+  echo "remote-access: left the tailnet and stopped Tailscale"
+}
+
+sub="${1:-status}"; shift || true
+case "$sub" in
+  up) cmd_up "$@" ;;
+  wait) cmd_wait "$@" ;;
+  status) cmd_status ;;
+  forward) cmd_forward "$@" ;;
+  unforward) cmd_unforward ;;
+  down) cmd_down ;;
+  -h | --help | help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "unknown command '$sub' (try: up, wait, status, forward, unforward, down)" ;;
+esac

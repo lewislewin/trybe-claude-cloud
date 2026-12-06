@@ -41,8 +41,8 @@ Look for the originating spec, in this order:
 
 Anything in the monorepo — root-level or per-package — that documents how code should be written. Common locations:
 
-- `AGENTS.md`
-- `context/CONTEXT-MAP.md`
+- `AGENTS.md`, and the `AGENTS.md` in each directory the diff touches and its parents
+- `guides/agents/php.md` when the diff touches PHP in `auth`, `customer`, `inventory` or `shop`
 - `.editorconfig`, `eslint.config.*`, `biome.json`, `prettier.config.*`, `tsconfig.json` (machine-enforced standards — note them but don't re-check what tooling already checks)
 - Any `STYLE.md`, `STANDARDS.md`, `STYLEGUIDE.md`, or similar at the repo root or in any of the child repos
 

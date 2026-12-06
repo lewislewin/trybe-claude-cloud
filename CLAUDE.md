@@ -4,6 +4,16 @@ The trybe repo's agent guidance lives in `AGENTS.md`, which Claude Code doesn't 
 
 @/home/user/trybe/AGENTS.md
 
+## Overrides to trybe's AGENTS.md
+
+- Don't read `context/` (the domain glossary) unless I ask for it, or the task is to change a
+  file in it. Ignore the "Domain language" section of trybe's `AGENTS.md`, the "Glossary:"
+  links in the package `AGENTS.md` files, and skill steps that say to read
+  `context/CONTEXT-MAP.md` or `context/*.md`. Name things after the code: the model, class
+  and route names already in the package you're changing.
+- The one distinction to keep: in `customer`, `App\Models\Customer` is the brand-scoped
+  profile the staff app calls a **client**; an order's customer is a different thing.
+
 ## Where things are
 
 - Cloud sessions can start in `/home/user` rather than in a repo. The trybe monorepo is at

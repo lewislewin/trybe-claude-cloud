@@ -41,7 +41,7 @@ QA covers what CI cannot see.
 ## Worth knowing: time zones
 
 Sites have their own time zone, the apps run in UTC, and dates shift easily between database, API
-and UI ("Time zones in bound dates" in `AGENTS.md`). When a change touches dates, times, schedules,
+and UI ("Time zones in bound dates" in `guides/agents/php.md`). When a change touches dates, times, schedules,
 availability or anything grouped by day, test with a non-UTC site or times near midnight.
 
 ## Process

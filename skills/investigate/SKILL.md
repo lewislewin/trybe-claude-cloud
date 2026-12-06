@@ -20,7 +20,7 @@ Do not parse the helper scripts for investigation context. Follow this skill and
 
 ## Investigation Report Language
 
-Use the canonical language from `context/engineering-workspace.md`:
+Use this language in the report:
 
 - **Investigation Report** — the generated HTML support artifact.
 - **Request Trace** — request-path analysis inside an investigation report when a URL, curl request, browser action, or described scenario can be traced through code/API paths.
@@ -171,16 +171,14 @@ A useful final diagram should answer: "When a request like this arrives, what co
 
 ### 6. Final report quality gate
 
-Before returning, check the whole `report.html` against the Trybe context language:
+Before returning, check the whole `report.html` for ambiguous language:
 
-1. Read `context/CONTEXT-MAP.md` first to identify which context files own the terms used by the trace.
-2. Read `context/shared-language.md`, then the relevant `context/*.md` files for the request domain. For monorepo, package, agent-workflow, or artifact terms, read `context/engineering-workspace.md`.
-3. Review the highlighted root cause, summary, investigation mode, diagram participant labels and messages, redacted-input evidence, evidence ledger, gaps, and verification sections for ambiguous or non-canonical language and missing `E#` evidence citations.
-4. Replace overloaded or conflicting words with the canonical terms from the owning context files. Pay particular attention to `customer`, `client`, `guest`, `booking`, `reservation`, `order`, `checkout`, `account`, `product`, `resource`, `label`, `site`, `organisation`, and `brand`.
-5. If the evidence is not strong enough to choose a canonical product-domain term, use a neutral evidence-backed label such as "request caller" or "browser user" and record the ambiguity in the report's gaps or verification section. Do not invent a new domain term inside the report.
-6. Preserve raw support wording only as redacted evidence; translate explanatory prose and diagram labels into the correct ubiquitous language.
+1. Review the highlighted root cause, summary, investigation mode, diagram participant labels and messages, redacted-input evidence, evidence ledger, gaps, and verification sections for ambiguous wording and missing `E#` evidence citations.
+2. Name things after the code the trace runs through (the model, class, route and screen names), not loose words. Pay particular attention to `customer`, `client`, `guest`, `booking`, `reservation`, `order`, `checkout`, `account`, `product`, `resource`, `label`, `site`, `organisation`, and `brand`, which mean different things in different packages.
+3. If the evidence is not strong enough to choose a name, use a neutral evidence-backed label such as "request caller" or "browser user" and record the ambiguity in the report's gaps or verification section.
+4. Preserve raw support wording only as redacted evidence; write explanatory prose and diagram labels in those code-backed names.
 
-You are not done until the final report can be read without ambiguity and uses the correct Trybe ubiquitous language for every supported claim.
+You are not done until the final report can be read without ambiguity.
 
 ### 7. Report back to the user
 

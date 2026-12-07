@@ -57,7 +57,7 @@ Say which checks ran and that `Status` passed. Stop. Do not merge. Unsubscribe
    `./bin/dev exec <pkg> vendor/bin/pint --test <files>`. The Docker containers mount
    `/home/user/trybe`, so make the fix in that checkout, not a worktree.
 5. Fix, then run the `trybe-review` skill against the pre-fix commit before pushing.
-6. Commit with the repo's commit format and push to the PR's head branch
+6. Commit with a Conventional Commits message (see `~/.claude/CLAUDE.md`) and push to the PR's head branch
    (`git push origin HEAD:<branch>`, retrying network errors with backoff). Never force-push, never
    push to `main` or `production`, never skip hooks.
 7. Back to step 2 for the new commit.

@@ -56,6 +56,28 @@ The trybe repo's agent guidance lives in `AGENTS.md`, which Claude Code doesn't 
 - Run the tests you add or touch before pushing, and say which ones ran and their result.
 - For a bug fix, check the new test fails without the fix, then passes with it.
 
+## Commits and PR titles: Conventional Commits
+
+Every commit message and every PR title, in every repo, follows
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). This wins over any
+other commit or title format a repo's docs, skills or recent history suggest.
+
+- Format: `<type>(<scope>): <description>`, e.g. `fix(shop): keep the deposit on a split basket`.
+- Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `revert`.
+- Scope: in trybe, the package the change is in (`shop`, `app`, `auth`, `customer`,
+  `inventory`, `docs`, `sdk`, `infrastructure`, …), or the area for repo-wide tooling (`dev`,
+  `lint`, `ci`). Leave it out when the change spans several unrelated packages.
+- Description: imperative, lower case first word, no full stop, the whole subject line within
+  72 characters.
+- A breaking change gets `!` before the colon (`feat(shop)!: …`) and a `BREAKING CHANGE:`
+  footer saying what breaks.
+- The body, after a blank line, says why. Put the Linear reference (`Fixes TRY-1234`) in the
+  body or footer, never in the subject.
+- The PR title becomes the squash-merge commit on `main`, so it follows the same rules. A PR
+  with several commits gets a title that covers all of them.
+- Commits that address review comments or fix CI are conventional too (`fix(shop): …`,
+  `test(shop): …`), never `wip`, `address review` or `fix CI`.
+
 ## Pull requests
 
 - When asked to address review comments (Bugbot, people) on an existing PR, commit and push

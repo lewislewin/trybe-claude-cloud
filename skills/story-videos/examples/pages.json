@@ -1,0 +1,9 @@
+{
+  "repo": "/home/user/trybe",
+  "title": "Package yield prototype: what changed",
+  "overview": { "range": "origin/main...HEAD", "paths": ["packages/shop", "packages/app"], "exclude": ["tests/", "lang/"] },
+  "pages": [
+    { "name": "gate", "file": "packages/shop/app/PackageYield/PackageYieldGate.php" },
+    { "name": "helper", "file": "packages/shop/app/Basket/PackageHelper.php", "diff": "origin/main...HEAD" }
+  ]
+}

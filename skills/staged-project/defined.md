@@ -1,8 +1,10 @@
 # The defined track
 
 For a project that can be planned end to end now: the outcome is fixed and nothing exploration
-found would change the shape of the build. It skips the options map, the stage pitch and the
-throwaway prototype. The spec is the plan, and the build is the real thing.
+found would change the shape of the build. It skips the options map and the stage pitch: one PRD
+covers the whole project. It keeps everything product needs to sign it off: decision tickets, a
+working prototype and videos, all drafts until product review. Shaping (slices, issues, the real
+build) starts only after sign-off.
 
 ## Choosing the track (end of phase 1)
 
@@ -21,27 +23,29 @@ and move the project to staged: change the `Track:` line and write the decision 
 
 ## The path
 
-| # | Phase | Output | Gate (Lewis's job) |
+| # | Phase | Output | Gate |
 |---|---|---|---|
-| 0-1 | Scaffold, explore | As in the staged track: `00-brief.md` with `Track: defined` | Confirm the track and v1 |
-| 2 | Spec | `build-spec.md` (`templates/build-spec.md`): requirements, decided defaults, slices, tests, the off path | Approve the spec |
-| 2a | Decide, only if needed | Decision tickets for real ambiguities, as in `decisions.md` | Answer them |
-| 3 | Issues | One Linear issue per slice (the `issues` skill), in the project | — |
-| 4 | Build | One branch and PR per slice (or one PR with a commit per slice for a small project), behind the flag, tests first | Review each PR |
-| 5 | Demo | One acceptance video per user story with the `story-videos` skill, uploaded to the slice's issue | Watch and accept |
+| 0-1 | Scaffold, explore | As in the staged track: `00-brief.md` with `Track: defined` | Lewis confirms the track and v1 |
+| 2 | Decide | A Linear ticket (label Decision) for every open question, as in `decisions.md`. Questions the deck already answered still get a ticket, recommending the deck's answer and citing it, so product signs them off in one place | Product signs off at review |
+| 3 | PRD | `build-spec.md` (`templates/build-spec.md`) as a draft: outcome, decided table (pointing at the tickets), requirements, shape of the build, signals. Published as a Linear document marked Draft | Product signs off at review |
+| 4 | Prototype | As `prototype.md`: a `prototype/<slug>` branch, draft PR not for merging, behind a switch, seeded demo data | Lewis steers |
+| 5 | Videos | One per user story plus a code walkthrough (`story-videos`), uploaded to the review ticket | Lewis watches |
+| 6 | Product review | One review issue (like PMAX-20) linking the PRD, the decision tickets, the prototype and the videos, with the design questions to discuss | Product signs off; design agrees the screens |
+| 7 | Shape | After sign-off: update the PRD with the answers, then cut it into vertical slices and one Linear issue per slice (the `issues` skill) | — |
+| 8 | Build | The real build on a fresh branch from `main`, slice by slice, tests first, behind the switch. The prototype is a reference, not the base | Lewis reviews each PR |
 
 ## How it differs from the staged track
 
-- **Decisions:** a question the deck already answered goes in the spec's "Decided" table with its
-  source, not into a ticket. Only a question with two reasonable answers and no source becomes a
-  ticket. Most defined projects have zero to two.
-- **No prototype:** the build is merged code. It follows "New work in shop" in
-  `~/.claude/CLAUDE.md` (MySQL, contracts, provider, off by default), the repo's PHPStan and test
-  rules, and the user's commit rules. The first slice is the module skeleton and the switch, with a
-  test proving the off path is unchanged.
-- **Slices are vertical:** each one is usable on its own behind the switch (setting → behaviour →
-  report), not "backend" then "frontend".
-- **Videos are acceptance demos:** one story per video, recorded on the slice's branch, showing the
-  spec's acceptance criteria. Not a pitch.
-- **No options map or pitch.** Things the deck puts later go in the spec's "Not in this build"
-  list, with the trigger that would start them.
+- **One plan, no stages:** the PRD covers the whole project. No options map, no stage pitch, no
+  appetite haggling. Things the deck puts later go in the PRD's "Not in this build" list with the
+  trigger that would start them. (A project that is v1 defined, later staged keeps an options map
+  for the later stages only.)
+- **Everything is a draft until product review.** Decision tickets recommend; the PRD says Draft;
+  the prototype PR says not for merging. Nothing is shaped into slices before sign-off.
+- **Shaping is its own step after review:** the slices table in the PRD is a first guess for the
+  review; the real slices are cut after sign-off and design.
+- **The build is new code,** written to the signed-off PRD on a branch from `main`, following
+  "New work in shop" in `~/.claude/CLAUDE.md`. The first slice is the module skeleton and the
+  switch, with a test proving the off path is unchanged. Slices are vertical (setting → behaviour
+  → report). Acceptance videos per slice are optional; record them where the behaviour changed
+  from the prototype.

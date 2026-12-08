@@ -1,12 +1,12 @@
 # Phase 3: Prototype
 
 A working v1, good enough to record honest videos and to find what the plan missed. Not the
-build: it's evidence for the pitch.
+build: it's evidence for the pitch or product review, on both tracks.
 
 ## Set-up
 
-- Branch in `/home/user/trybe` itself (the containers mount it). On a cloud session use the
-  branch the session names; otherwise `lewis/<slug>-prototype`.
+- Branch in `/home/user/trybe` itself (the containers mount it). Use `prototype/<slug>` (ask first on a cloud
+  session that may only push the branch it names).
 - Follow "New work in shop" in `~/.claude/CLAUDE.md`: new tables in MySQL, the feature as a
   module (`app/<Feature>/` with `Contracts/`, implementations, a service provider, a facade only
   where several existing call sites need one), and off until a flag or setting turns it on.

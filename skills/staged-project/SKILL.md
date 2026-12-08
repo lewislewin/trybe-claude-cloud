@@ -1,6 +1,6 @@
 ---
 name: staged-project
-description: Take a project from a kickoff deck, PRD or brief to an approved first stage, the way AYM Packages was run - explore the deck and the code, turn open questions into decision tickets, build a working v1 prototype behind a flag, record narrated videos of it, then write an options map and a one-screen stage pitch for product review. Use when Lewis hands over a deck or PRD and asks to plan, scope, split, prototype or pitch a project, or names one of these steps ("make the decision tickets", "write the options map", "stage pitch", "product review ticket").
+description: Take a project from a kickoff deck, PRD or brief to an approved plan and build. Two tracks - staged (unknown or big, the way AYM Packages was run - decision tickets, a v1 prototype behind a flag, narrated videos, an options map and a one-screen stage pitch for product review) or defined (outcome already fixed - one build spec, issues per slice, the real build behind a switch, acceptance videos). Use when Lewis hands over a deck or PRD and asks to plan, scope, split, prototype or pitch a project, or names one of these steps ("make the decision tickets", "write the options map", "stage pitch", "product review ticket").
 ---
 
 # Staged project
@@ -20,7 +20,20 @@ everything further out is one line and a trigger on an options map. The worked e
 Read those before writing your own: the tone (short sentences, plain words, a recommendation on
 every question) matters as much as the structure.
 
-## The path
+## Two tracks
+
+Pick one at the end of phase 1 and write it in the brief's `Track:` line. The criteria are in
+`defined.md`.
+
+- **Staged:** the right thing to build is still uncertain, or it's big. Plan only the next stage,
+  prototype it, pitch it. The path below.
+- **Defined:** the outcome is fixed (law, a commitment, decided defaults), nothing found would change
+  the shape, and it fits one appetite. One spec, then the real build in slices. See `defined.md`.
+
+A project can be both: v1 defined, later stages staged. Move it to staged if the build turns up a
+real unknown.
+
+## The path (staged track)
 
 Each phase has a reference file in this folder. Do them in order; the **gate** is where Lewis
 decides, so stop there and ask.
@@ -28,7 +41,7 @@ decides, so stop there and ask.
 | # | Phase | Output | Gate (Lewis's job) | Reference |
 |---|---|---|---|---|
 | 0 | Scaffold | `/home/user/trybe/.scratch/<slug>/` | Name the project and slug | `bash scaffold.sh <slug> "<Project name>"` |
-| 1 | Explore | `00-brief.md`: what the deck asks, evidence, what the code does today, gaps | Confirm the split and the v1 candidate | `explore.md` |
+| 1 | Explore | `00-brief.md`: what the deck asks, evidence, what the code does today, gaps, track | Confirm the split, the track and the v1 candidate | `explore.md` |
 | 2 | Decide | `decisions/NN-*.md` drafts, then Linear tickets labelled Decision | Answer each ticket (pick an option) | `decisions.md` |
 | 3 | Prototype | A branch with v1 behind a flag, seeded demo data, tests | Steer anything the build turns up | `prototype.md` |
 | 4 | Videos | `videos/*.mp4`, one user story each | Watch and approve | the `story-videos` skill |
@@ -45,7 +58,7 @@ project, share one `00-shared.md` for context that applies to all, and keep one 
 - Every decision ticket recommends one option and says what changes in the plan if it's taken.
 - Mark claims from the deck as the deck tags them: evidence, hypothesis, or needs verifying
   (legal, engineering). Don't upgrade a hypothesis to a fact because the code seems to agree.
-- The prototype is evidence for the pitch, not the build. Its PR says "prototype, not for merging".
+- On the staged track the prototype is evidence for the pitch, not the build. Its PR says "prototype, not for merging".
 - Customer names, revenue figures and anything from production data stay in Linear and `.scratch/`,
   never in this repo or the trybe repo.
 - Prototypes and builds follow "New work in shop" in `~/.claude/CLAUDE.md`: MySQL for new

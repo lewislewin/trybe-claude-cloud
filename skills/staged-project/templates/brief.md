@@ -1,7 +1,8 @@
 # <Project name>: brief
 
 Source: [deck or PRD, date, owner]
-Status: draft, for Lewis to confirm the split and v1
+Track: [staged / defined / v1 defined, later staged]: [one sentence why, per defined.md]
+Status: draft, for Lewis to confirm the split, the track and v1
 
 ## The ask in one paragraph
 

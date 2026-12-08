@@ -1,0 +1,5 @@
+[
+ {"id": "intro", "text": "One or two sentences per line. Write numbers and acronyms the way they should be said: one hundred and twenty pounds, A Y M."},
+ {"id": "rules", "text": "Each line is spoken while its action runs, so describe what's on screen as it happens."},
+ {"id": "outro", "text": "End by saying what comes next, or what this video showed."}
+]

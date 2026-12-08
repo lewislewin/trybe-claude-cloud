@@ -1,0 +1,54 @@
+---
+name: staged-project
+description: Take a project from a kickoff deck, PRD or brief to an approved first stage, the way AYM Packages was run - explore the deck and the code, turn open questions into decision tickets, build a working v1 prototype behind a flag, record narrated videos of it, then write an options map and a one-screen stage pitch for product review. Use when Lewis hands over a deck or PRD and asks to plan, scope, split, prototype or pitch a project, or names one of these steps ("make the decision tickets", "write the options map", "stage pitch", "product review ticket").
+---
+
+# Staged project
+
+Plan in stages without committing to the whole thing. Only the **next** stage is planned in detail;
+everything further out is one line and a trigger on an options map. The worked example is the
+**AYM: Packages** project in Linear (team Profitus Maximus):
+
+| Artifact | Example |
+|---|---|
+| Decision ticket | [PMAX-13](https://linear.app/trybe/issue/PMAX-13) "Does v1 need the 3-item cap?" |
+| Options map | [AYM: Packages options map](https://linear.app/trybe/document/aym-packages-options-map-1b998c328de2) |
+| Stage pitch / product review | [PMAX-20](https://linear.app/trybe/issue/PMAX-20) |
+| Pitch template | [Template: stage pitch](https://linear.app/trybe/document/template-stage-pitch-6f16d4798dad) |
+| Prototype | trybeapp/trybe draft PR #3177, not for merging |
+
+Read those before writing your own: the tone (short sentences, plain words, a recommendation on
+every question) matters as much as the structure.
+
+## The path
+
+Each phase has a reference file in this folder. Do them in order; the **gate** is where Lewis
+decides, so stop there and ask.
+
+| # | Phase | Output | Gate (Lewis's job) | Reference |
+|---|---|---|---|---|
+| 0 | Scaffold | `/home/user/trybe/.scratch/<slug>/` | Name the project and slug | `bash scaffold.sh <slug> "<Project name>"` |
+| 1 | Explore | `00-brief.md`: what the deck asks, evidence, what the code does today, gaps | Confirm the split and the v1 candidate | `explore.md` |
+| 2 | Decide | `decisions/NN-*.md` drafts, then Linear tickets labelled Decision | Answer each ticket (pick an option) | `decisions.md` |
+| 3 | Prototype | A branch with v1 behind a flag, seeded demo data, tests | Steer anything the build turns up | `prototype.md` |
+| 4 | Videos | `videos/*.mp4`, one user story each | Watch and approve | the `story-videos` skill |
+| 5 | Pitch | Options map doc + stage pitch issue, videos uploaded | Approve, then hand to product | `review.md` |
+| 6 | Build spec | The PRD rewritten as requirements for the approved stage | — | `review.md` (After approval) |
+
+Several projects from one deck (e.g. `plans/na-checkout.md` in this repo): scaffold one slug per
+project, share one `00-shared.md` for context that applies to all, and keep one options map each.
+
+## Rules
+
+- Drafts live in `.scratch/<slug>/` (gitignored in trybe, opens in the Claude app). Publish to
+  Linear only when Lewis asks in the current conversation; until then show him the drafts.
+- Every decision ticket recommends one option and says what changes in the plan if it's taken.
+- Mark claims from the deck as the deck tags them: evidence, hypothesis, or needs verifying
+  (legal, engineering). Don't upgrade a hypothesis to a fact because the code seems to agree.
+- The prototype is evidence for the pitch, not the build. Its PR says "prototype, not for merging".
+- Customer names, revenue figures and anything from production data stay in Linear and `.scratch/`,
+  never in this repo or the trybe repo.
+- Prototypes and builds follow "New work in shop" in `~/.claude/CLAUDE.md`: MySQL for new
+  tables, contracts behind a service provider, small hook points in existing code, off by default.
+  The brief's "Shape of the build" says how before anything is built.
+- Estimates are appetites ("about two weeks of AI-assisted work"): if it doesn't fit, cut scope.

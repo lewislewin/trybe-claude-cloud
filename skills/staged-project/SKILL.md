@@ -1,6 +1,6 @@
 ---
 name: staged-project
-description: Take a project from a kickoff deck, PRD or brief to an approved plan and build. Two tracks - staged (unknown or big, the way AYM Packages was run - decision tickets, a v1 prototype behind a flag, narrated videos, an options map and a one-screen stage pitch for product review) or defined (outcome already fixed - one build spec, issues per slice, the real build behind a switch, acceptance videos). Use when Lewis hands over a deck or PRD and asks to plan, scope, split, prototype or pitch a project, or names one of these steps ("make the decision tickets", "write the options map", "stage pitch", "product review ticket").
+description: Take a project from a kickoff deck, PRD or brief to an approved plan and build. Two tracks - staged (unknown or big, the way AYM Packages was run - decision tickets, a v1 prototype behind a flag, narrated videos, an options map and a one-screen stage pitch for product review) or defined (outcome already fixed - decision tickets, one PRD for the whole project, a prototype and videos as drafts for product review, then shaping into slices and the real build). Use when Lewis hands over a deck or PRD and asks to plan, scope, split, prototype or pitch a project, or names one of these steps ("make the decision tickets", "write the options map", "stage pitch", "product review ticket").
 ---
 
 # Staged project
@@ -28,7 +28,9 @@ Pick one at the end of phase 1 and write it in the brief's `Track:` line. The cr
 - **Staged:** the right thing to build is still uncertain, or it's big. Plan only the next stage,
   prototype it, pitch it. The path below.
 - **Defined:** the outcome is fixed (law, a commitment, decided defaults), nothing found would change
-  the shape, and it fits one appetite. One spec, then the real build in slices. See `defined.md`.
+  the shape, and it fits one appetite. One PRD for the whole project, with decision tickets, a
+  prototype and videos as drafts for product review; shaping and the real build after sign-off.
+  See `defined.md`.
 
 A project can be both: v1 defined, later stages staged. Move it to staged if the build turns up a
 real unknown.

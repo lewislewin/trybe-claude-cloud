@@ -1,7 +1,7 @@
-# <Project name>: build spec
+# <Project name>: PRD
 
 Brief: `00-brief.md` · Track: defined · Linear: [project]
-Status: draft, for Lewis to approve
+Status: Draft, for product sign-off. Slices below are a first guess; they're cut properly after sign-off (shaping).
 
 ## Outcome
 

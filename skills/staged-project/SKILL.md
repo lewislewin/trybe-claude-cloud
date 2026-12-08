@@ -50,7 +50,7 @@ decides, so stop there and ask.
 | 5 | Pitch | Options map doc + stage pitch issue, videos uploaded | Approve, then hand to product | `review.md` |
 | 6 | Build spec | The PRD rewritten as requirements for the approved stage | — | `review.md` (After approval) |
 
-Several projects from one deck (e.g. `plans/na-checkout.md` in this repo): scaffold one slug per
+Several projects from one deck (e.g. `plans/na-checkout/README.md` in this repo): scaffold one slug per
 project, share one `00-shared.md` for context that applies to all, and keep one options map each.
 
 ## Rules

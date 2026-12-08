@@ -33,6 +33,12 @@ contracts, provider and MySQL tables, off until a site setting turns it on:
   move: `ServiceChargeSettings` itself, if it's per-site config with few readers, since the new
   types are its replacement.
 
+## Tracks (staged-project `defined.md`)
+
+- **NA Tips:** defined. The deck decided the defaults; the code change is known.
+- **NA payment modes:** v1 defined; stage 2 (automatic fees) staged, as it depends on Adyen and the no-show guards.
+- **NA charge types:** staged. Legal questions, moving existing sites and all-in pricing are real unknowns.
+
 ## Order
 
 - Build **NA Tips** and **NA payment modes** first: they're the deck's Wave 1 (stop churn at live NA

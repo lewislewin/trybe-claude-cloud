@@ -48,11 +48,11 @@ Personal skills, not overrides: trybe has nothing with these names.
 
 | Skill | What it does |
 |-------|--------------|
-| `staged-project` | Takes a kickoff deck or PRD to an approved first stage, as AYM Packages was run: explore (brief), decision tickets, a v1 prototype behind a flag, videos, an options map and a one-screen stage pitch for product review. `scaffold.sh <slug> "<name>"` makes `/home/user/trybe/.scratch/<slug>/`; `templates/` holds the brief, decision ticket, options map and stage pitch. |
+| `staged-project` | Takes a kickoff deck or PRD to an approved plan, on one of two tracks. Staged (unknown or big), as AYM Packages was run: explore (brief), decision tickets, a v1 prototype behind a flag, videos, an options map and a one-screen stage pitch for product review. Defined (outcome fixed, `defined.md`): one build spec, an issue per slice, the real build behind a switch, acceptance videos. `scaffold.sh <slug> "<name>"` makes `/home/user/trybe/.scratch/<slug>/`; `templates/` holds the brief, decision ticket, options map, stage pitch and build spec. |
 | `story-videos` | Narrated videos of user stories in the staff app or guest shop, and code walkthroughs, with an offline British voice (Kokoro `bm_george`). `record.sh <video-dir>` speaks `script.json`, records `scenario.cjs` paced to it and muxes an MP4; `linear-upload.sh` uploads to Linear. Installs its voice into `~/.cache/story-videos` on first use (~350 MB). |
 
 `plans/` holds plans already worked out for a deck, to start from: `plans/na-checkout.md` splits
-the NA guest checkout deck into three staged projects (tips, payment modes, charge types), with
+the NA guest checkout deck into three projects (tips, payment modes, charge types) and says which track each is on, with
 decision tickets to draft, open questions with owners, code starting points and videos per project.
 
 ## Skill overrides

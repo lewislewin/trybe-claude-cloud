@@ -16,6 +16,23 @@ Put the deck's Part 0 (guest money journey, regulation, defaults and guardrails,
 responsibility copy) in `/home/user/trybe/.scratch/na-checkout/00-shared.md` and link it from each
 brief, so it's written once.
 
+## Build shape (all three)
+
+Per "New work in shop" in `~/.claude/CLAUDE.md`. Each project is a module in shop with its own
+contracts, provider and MySQL tables, off until a site setting turns it on:
+
+- **NA Tips** (`app/TipAllocation/`): tip allocations per therapist in MySQL (tip id, basket item,
+  practitioner, amount, how it was split, overrides with who and when). Hook into
+  `BasketTipService` where a tip is recorded. Candidate move if cheap: whatever per-guest tip
+  data the July 2026 work added, if it's small and only tips use it.
+- **NA payment modes** (`app/PaymentModes/`): payment mode per offering, deposit rules, policy
+  acceptances (timestamp, policy text version, card reference) in MySQL. Hook into where the
+  shop decides prepay vs authorise today. The ledger stays as it is in v1.
+- **NA charge types** (`app/ChargeTypes/`): charge type definitions (type, label, tax treatment,
+  distribution) in MySQL, replacing reads of `ServiceChargeSettings` behind a contract. Candidate
+  move: `ServiceChargeSettings` itself, if it's per-site config with few readers, since the new
+  types are its replacement.
+
 ## Order
 
 - Build **NA Tips** and **NA payment modes** first: they're the deck's Wave 1 (stop churn at live NA

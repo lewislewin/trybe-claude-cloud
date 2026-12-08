@@ -18,7 +18,9 @@ before any ticket is written.
 
 Spawn one `Explore` agent per area the deck touches, in parallel, each asked a narrow question
 ("how is an order-level tip split across practitioners today, and where?"). Ask for file paths,
-the model and route names, flags or settings that gate it, and tests that cover it. Write the
+the model and route names, flags or settings that gate it, and tests that cover it. Also ask
+each where the data lives (Mongo collection or MySQL table), how big and how shared it is, and
+which existing classes the feature would have to hook into (the smallest set of seams). Write the
 answers in the brief's "Today in the code" section with `path:line` references. Check anything
 surprising yourself before it goes in.
 

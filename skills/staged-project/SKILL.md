@@ -48,4 +48,7 @@ project, share one `00-shared.md` for context that applies to all, and keep one 
 - The prototype is evidence for the pitch, not the build. Its PR says "prototype, not for merging".
 - Customer names, revenue figures and anything from production data stay in Linear and `.scratch/`,
   never in this repo or the trybe repo.
+- Prototypes and builds follow "New work in shop" in `~/.claude/CLAUDE.md`: MySQL for new
+  tables, contracts behind a service provider, small hook points in existing code, off by default.
+  The brief's "Shape of the build" says how before anything is built.
 - Estimates are appetites ("about two weeks of AI-assisted work"): if it doesn't fit, cut scope.

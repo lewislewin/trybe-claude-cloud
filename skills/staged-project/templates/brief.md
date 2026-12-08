@@ -17,6 +17,14 @@ numbers you checked yourself and how.]
 [What Trybe does now in each area the ask touches, with path:line references, flags and settings, and
 tests that cover it.]
 
+## Shape of the build
+
+- **New MySQL tables:** [what v1 stores, and the Mongo ids it points at]
+- **Mongo to MySQL, if cheap:** [a small collection this feature owns that would gain from moving, or "none"]
+- **Module:** `app/<Feature>/` with contracts [list], provider, facade [only if several call sites]
+- **Hook points in existing code:** [each existing class touched, and the one-line seam]
+- **Switch:** [the flag or setting, off by default]
+
 ## Split (if more than one project)
 
 | Project | Outcome | Stands alone because | Depends on |

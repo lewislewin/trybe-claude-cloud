@@ -38,6 +38,38 @@ The trybe repo's agent guidance lives in `AGENTS.md`, which Claude Code doesn't 
   `cloud-box` and `scramble-migrate` are overridden by versions in this config repo for this
   environment. Fixes to them go in `/home/user/trybe-claude-cloud/skills/`, not trybe.
 
+## New work in shop: MySQL first, behind contracts, off until turned on
+
+Applies to prototypes and builds alike. Shop's default connection is MongoDB; we're moving to MySQL
+gradually, through new work rather than migrations of old data.
+
+- **New tables go in MySQL.** A new model gets `#[Connection('mysql')]` (and `#[Table]`,
+  `#[Fillable]`, UUIDs), a MySQL migration, and real foreign keys and indexes between its own
+  tables. A reference to a Mongo record (order, offering, package) is a string id column with an
+  index, named for what it points at (`package_id`). `App\PackageYield\Models\PackageYieldSetting`
+  is the pattern.
+- **Moving existing Mongo data is opt-in and cheap only.** Move a collection to MySQL in the same
+  change only when it's small, owned by the feature you're building, and gains from relations
+  (joins, constraints, reporting). Never move a hot or widely shared collection (baskets, basket
+  items, payments, offerings) as a side effect. When it would help but isn't cheap, say so in the
+  brief or PR as a follow-up.
+- **Each feature is a module.** New code goes in its own namespace (`app/<Feature>/`) with:
+  - `Contracts/`: interfaces for everything the rest of shop calls or that has storage
+    (`Contracts\PackageYieldSettings`), so storage can change without callers knowing.
+  - Implementations named for how they work (`Repositories\EloquentPackageYieldSettings`).
+  - A service provider (`App\Providers\<Feature>ServiceProvider`, in `bootstrap/providers.php`)
+    that binds contracts and does any hooking in: `extend()` or decorate an existing binding,
+    model events, listeners. Existing classes shouldn't need `new`-ing or editing to opt in.
+  - A facade (`app/<Feature>/Facades/`) only where existing code calls into the feature from
+    several places, so each call site is one line and tests can swap it.
+  - `PackageYieldServiceProvider` is the pattern.
+- **Off until turned on.** Behaviour changes only when a flag or per-site / per-offering setting
+  is on, off by default. With it off, existing code paths must run exactly as before: changes to
+  existing files are small hook points (a contract call, an event, a decorator), not rewrites,
+  and a test proves the off path is unchanged where it's at risk.
+- The usual rules still apply to the new classes: `declare(strict_types=1)`, native types,
+  PHPStan level 6 on new lines, no `whereDate()` on MySQL.
+
 ## Running PHP: always through `./bin/dev`
 
 - The host `php` is 8.3 and cannot run this repo (it needs PHP 8.5). Never call `php`,

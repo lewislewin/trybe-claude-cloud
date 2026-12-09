@@ -1,6 +1,8 @@
 <!-- Linear: https://linear.app/trybe/issue/PMAX-38 -->
 # What policy does the guest accept, and what do we keep?
 
+**Status after MoSCoW (9 Dec 2026): obsolete for v1.** "Record when a guest accepts a payment or cancellation policy" is in Won't (Q4). Reopen with stage 2 fees.
+
 ## Question
 
 What does the guest accept at checkout (the site's terms, a cancellation and payment policy per offering, or both), and what does Trybe store as proof?

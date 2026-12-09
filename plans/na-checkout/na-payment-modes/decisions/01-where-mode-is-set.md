@@ -1,6 +1,8 @@
 <!-- Linear: https://linear.app/trybe/issue/PMAX-35 -->
 # Where is the payment mode set?
 
+**Status after MoSCoW (9 Dec 2026): answered.** Option 2. Per offering, with a site default the operator sets in the UI or through an API, defaulting to today's behaviour.
+
 ## Question
 
 Is the payment mode (full prepay, deposit, card guarantee, pay on the day) set per offering, per site, or both? And what happens to today's site-wide card authorisation switch?

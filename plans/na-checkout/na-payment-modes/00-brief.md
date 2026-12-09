@@ -4,7 +4,7 @@ Source: NA guest checkout deck, Part 2 (`../na-checkout/sources/`), shared conte
 Linear: https://linear.app/trybe/project/na-payment-modes-6b4bffa5688d (P-PMAX-485)
 Code map: `sources/code-map.md` · Ticket notes: `../na-checkout/sources/linear-evidence.md`
 Track: v1 defined, later stages staged: per-offering modes and recording acceptance are a known change; automatic fees (stage 2) depend on Adyen and the no-show guards.
-Status: draft, for Lewis to confirm v1 and the decision list
+Status: superseded in part by the MoSCoW meeting of 9 Dec 2026: see `01-reconciliation.md` and `prd.md` for the final v1 scope
 
 ## The ask in one paragraph
 

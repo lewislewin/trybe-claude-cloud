@@ -13,6 +13,7 @@ Measures: bookings by mode, deposits taken, tech tickets to switch mode → 0, g
 
 | | Yesterday | Now | Why |
 |---|---|---|---|
+| Mode per offering | In v1 | **In v1: Must** | "Set payment type for each offering, not per site" is a Must in the board's Tips lane: 4 sites, ID-8609, a partial churn [E] |
 | Partial deposits | In v1 | **In v1: Must** | 4 sites asked; workshops say 50% is usual [E] |
 | Deposit off the bill | In v1, "already true" | **In v1: Must, no build** | The sticky itself: money paid up front already counts against the total [E]; checked in the dev stack |
 | Group deposit | Later | **In v1: Should** | Moved up in the meeting: protects capacity for large parties; "on by default, the operator can turn it off" |
@@ -118,13 +119,13 @@ Split as the meeting asked: what needs design, and what is engineering only.
 |---|---|---|---|---|---|
 | 1 | Module skeleton and switch | — | Contracts, tables, provider, the flag; a test for today's authorise branch and the off path | Off-path tests on `BasketPaymentService` | — |
 | 2 | Site default, self-serve (Should) | Default payment mode block in Trybe Pay settings; how the inherited switch is explained | Settings API, audit, fallback to the switch | Settings API tests; app tests | 1 |
-| 3 | Per-offering mode and partial deposit (Must) | Payment tab on offering settings; deposit % / fixed input | Splitter per item; offering API | Feature tests per mode with worked amounts | 1 |
+| 3 | Per-offering mode and partial deposit (Musts) | Payment tab on offering settings; deposit % / fixed input | Splitter per item; offering API | Feature tests per mode with worked amounts | 1 |
 | 4 | Guest checkout copy (Must) | "When you pay" section: per item now/later, totals, guarantee copy | Checkout summary partial; bookings recorded | Checkout feature tests | 2 |
 | 5 | Deposit off the bill, staff view (Must) | Payment modes card on the order | Order endpoint; card refetch after payment | App tests; Dan's ledger check | 3 |
 | 6 | Group deposit (Should) | Group deposit block; checkout note | `GroupDeposits`, `GuestCount`, splitter rule | Feature tests with thresholds and modes | 4, 1 |
 | 7 | Mixed baskets | — | Vouchers and memberships on their own line (decision 2) | Feature tests with vouchers | — |
 
-Design questions to settle: where the payment tab sits for area booking types; whether the group rule needs its own line on the order card or just the badge; the wording that tells guests online cancellation isn't available after a deposit (decision 4).
+Design questions to settle: with Tips' per-guest checkout (trybeapp/trybe#3220), how a guest's own deposit shows when staff pay that guest's share; where the payment tab sits for area booking types; whether the group rule needs its own line on the order card or just the badge; the wording that tells guests online cancellation isn't available after a deposit (decision 4).
 
 ## Not in this build
 

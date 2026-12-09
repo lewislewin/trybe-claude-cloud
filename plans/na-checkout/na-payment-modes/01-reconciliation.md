@@ -19,7 +19,13 @@ The lanes as they stood at 15:13, read from the screenshots. The coordinator's c
 | Give groups a longer cancellation window | **Could** | Weak: no operator; one example policy | "Later: group deposits, longer windows" | — | Not built | Later. Split from group deposits, which moved up. Trigger: operators ask, or fees are built. |
 | Apply stricter payment rules at peak times | **Won't** | Weak: no request | "Later: peak-time payment rules" | — | Not built | Won't. The meeting said it adds complexity for little impact and isn't NA-specific. Remove it from the options map's open branches. |
 
-**Elsewhere on the board.** "Record when a guest accepts a payment or cancellation policy" is in the **Won't (Q4)** lane of the Tips section. Its evidence is weak, no operator asked, and the sticky notes that Square has a policy checkbox. Yesterday's v1 included it (decision 05, PMAX-38): a required tick box and a `policy_acceptances` table. **Removed from v1** and from the prototype.
+**Elsewhere on the board: two payment-modes stickies sit in the Tips & Bill splitting lanes.**
+
+| Sticky | Lane | Evidence on the sticky | Yesterday's PRD | Prototype | Change |
+|---|---|---|---|---|---|
+| Set payment type for each offering, not per site (prepay, deposit, card guarantee or pay on the day) | **Must** (Tips lane, Nufar: Must) | Strong: 4 sites and ID-8609; workshop says payment type follows segment; one partial churn | Covered: per-offering mode, decision 01 | Covered: Payment tab on appointment and session types, API | Keep. This makes per-offering modes a **Must**, not just the basis of the Should. With "default payment mode by segment" (Should), it means: per offering is the Must, and the self-serve site default is the Should. |
+
+"Record when a guest accepts a payment or cancellation policy" is in the **Won't (Q4)** lane of the Tips section. Its evidence is weak, no operator asked, and the sticky notes that Square has a policy checkbox. Yesterday's v1 included it (decision 05, PMAX-38): a required tick box and a `policy_acceptances` table. **Removed from v1** and from the prototype.
 
 ## Card guarantee: stays in v1
 
@@ -37,7 +43,7 @@ Recommendation: no presets in v1. "By segment" is the site default the operator 
 
 | # | Decision | Status after the meeting | Answer / what's left |
 |---|---|---|---|
-| 01 | Where the mode is set (PMAX-35) | **Answered** | Per offering, with a site default the operator sets in the UI and through an API, defaulting to today's behaviour. Lewis's words in the meeting; product kept it as Should. ID-8609 is folded in. |
+| 01 | Where the mode is set (PMAX-35) | **Answered** | Per offering (a Must on the board, in the Tips lane), with a site default the operator sets in the UI and through an API, defaulting to today's behaviour. Lewis's words in the meeting; product kept it as Should. ID-8609 is folded in. |
 | 02 | Mixed basket (PMAX-22) | **Still open** (product didn't discuss it) | Recommendation unchanged: each item pays its own share; vouchers and memberships are paid in full on their own line. Built that way. The group deposit fits it: it raises an item's share, never lowers it. |
 | 03 | What a card guarantee covers (PMAX-36) | **Still open, v1 part small** | v1: as today, the card is saved for $0 and staff can charge up to the item's price; only the copy changes. Dan still to confirm that guarantee-only orders counting as "paid" don't break reports. The fee-cap part moves to stage 2. |
 | 04 | Cancel with a deposit (PMAX-37) | **Still needed** | Partial deposits are now a Must. A part-paid order can't be self-cancelled today (`CancelBasketItemService::checkCancellable`), so turning deposits on switches off online cancellation for those orders. Recommendation unchanged: staff only in v1, and the guest is told "to cancel, call us"; refund inside the window goes with stage 2 fees. Product should sign this off, because it's a visible change. |
@@ -64,4 +70,5 @@ Recommendation: no presets in v1. "By segment" is the site default the operator 
 ## Cross-project points
 
 - **Charge types:** does the service charge apply to a deposit, or to a fee later? In v1 the deposit is a share of the item price, and the service charge is worked out on the order as today. Fees are stage 2, so this waits for the charge types definitions.
+- **Tips, per-guest checkout** (trybeapp/trybe#3220, branch claude/na-tips-final): staff pay one guest's share on the order. No conflict with this prototype: payment modes doesn't change the staff payment modal. Its only order-page hook is the payment modes card in `Overview.tsx`, which reads the order's total paid, so per-guest payments count towards "paid so far". The two prototypes change no file in common on the order page: Tips changes `PaymentsSection.tsx` and adds `GuestPayments/` and `TipSplit/`; payment modes adds a line to `Overview.tsx`. Payment modes are per item and per-guest payments per guest: the build should show each guest's deposit already paid when staff pay that guest's share (design question).
 - **Tips:** a deposit or prepay paid online leaves no checkout moment for a tip on that share. Tips at checkout still work on what's paid on the day, and post-visit tipping is a Could in Tips.

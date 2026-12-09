@@ -39,3 +39,7 @@ If we go with 3, the plan changes: a "shown in price" setting on the charge type
 
 * The decision is written up: question, options, decision, why, who decided and when.
 * Anyone affected has seen it, and the brief, options map and PRD reflect it.
+
+## Status after the MoSCoW meeting (9 Dec 2026)
+
+Partly answered: online is a Must. "Added at checkout" in v1; all-in prices later, behind a legal trigger (reconciliation, Question 2).

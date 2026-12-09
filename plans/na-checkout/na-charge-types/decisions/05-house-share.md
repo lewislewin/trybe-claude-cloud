@@ -34,3 +34,7 @@ If we go with 1, the plan changes: `ServiceChargeItems::formatItems` reads the s
 
 * The decision is written up: question, options, decision, why, who decided and when.
 * Anyone affected has seen it, and the brief, options map and PRD reflect it.
+
+## Status after the MoSCoW meeting (9 Dec 2026)
+
+Answered: Must. Operators set the percentage; matches the recommendation.

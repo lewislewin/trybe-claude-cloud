@@ -34,3 +34,7 @@ If we go with 1, the plan changes: each item stores the charge it was paid with,
 
 * The decision is written up: question, options, decision, why, who decided and when.
 * Anyone affected has seen it, and the brief, options map and PRD reflect it.
+
+## Status after the MoSCoW meeting (9 Dec 2026)
+
+Still open, and still needed: the online Must (M2) depends on it. Recommendation unchanged.

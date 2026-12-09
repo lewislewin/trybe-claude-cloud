@@ -117,11 +117,13 @@ both online, sees the policy and accepts; staff check out with the deposit taken
 
 ## 3. NA charge types: service charge and gratuity as separate types (deck Part 3)
 
-**v1:** three charge types (mandatory service charge, voluntary tip, operator fee), each with its
-own tax, payroll and label settings; the label set apart from the type; service charge on online
-orders with an all-in price; distribution % (therapist vs house) in payroll reporting.
-**Later:** disclosure copy per site on booking, receipts and confirmations; service charge on
-couples services and package items; presets by operating model; % or fixed (ID-5000).
+**v1 (final, after the MoSCoW meeting of 9 Dec 2026):** a mandatory service charge type per site, off by
+default; the label set apart from the type (autograt is a label, the tip stays a `Tip`); online with the same
+total as the spa (added at checkout); the therapist / house split in the Service charge report; operator wording
+for guests; each treatment's own rate inside a package; a custom % in the staff modal. See
+`na-charge-types/prd.md` and `01-reconciliation.md`.
+**Later:** all-in prices (legal trigger); the operator fee and several charges per order; couples services;
+presets by operating model; fixed-amount charge types; the combined payroll report (NA Tips Could).
 **Won't:** a legal compliance engine.
 
 Decision tickets to draft:

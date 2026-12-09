@@ -34,3 +34,7 @@ If we go with 2, the plan changes: nothing; on the options map as "Couples and p
 
 * The decision is written up: question, options, decision, why, who decided and when.
 * Anyone affected has seen it, and the brief, options map and PRD reflect it.
+
+## Status after the MoSCoW meeting (9 Dec 2026)
+
+Split. Package items are a Should: each treatment at its own rate in v1. Couples services: no sticky, so later (trigger unchanged).

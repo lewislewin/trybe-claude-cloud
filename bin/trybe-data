@@ -9,6 +9,14 @@ api.try.be (the proxy adds it), or from TRYBE_DATA_MCP_TOKEN when set.
   trybe-data describe                       describe_resources: what can be queried
   trybe-data list <resource> ['<json>']     list_records; JSON holds filter/sort/limit/offset/with_trashed
   trybe-data show <resource> <id>           show_record
+  trybe-data query '<eloquent chain>'       run_query, e.g. "Basket::where('status', 'submitted')->count()"
+  trybe-data explain '<eloquent chain>'     explain_query: how it would run, without running it
+  trybe-data start '<eloquent chain>' [secs] start_query in the background; prints the run_id
+  trybe-data run <run_id> [offset] [limit]  get_query_run, waiting up to 25s for it to finish
+  trybe-data wait '<eloquent chain>' [secs] start_query, then wait for and print the result
+  trybe-data cancel <run_id>                cancel_query_run
+  trybe-data runs                           list_query_runs
+  trybe-data probe <name> ['<json args>']   run_probe, e.g. probe basket_state '{"basket_id": "..."}'
   trybe-data call <tool> ['<json args>']    any tool by name
 """
 import json
@@ -30,7 +38,7 @@ def rpc(method, params=None):
         headers["Authorization"] = "Bearer " + token
     req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=90) as resp:
             raw = resp.read().decode()
     except urllib.error.HTTPError as e:
         sys.exit(f"trybe-data: HTTP {e.code} from {URL}: {e.read().decode()[:500]}")
@@ -42,16 +50,28 @@ def rpc(method, params=None):
     return data["result"]
 
 
-def call(tool, args):
+def call(tool, args, quiet=False):
     result = rpc("tools/call", {"name": tool, "arguments": args})
     text = "\n".join(c.get("text", "") for c in result.get("content", []) if c.get("type") == "text")
     try:
-        text = json.dumps(json.loads(text), indent=2)
+        parsed = json.loads(text)
+        text = json.dumps(parsed, indent=2)
     except ValueError:
-        pass
+        parsed = None
     if result.get("isError"):
         sys.exit(f"trybe-data: tool error: {text}")
-    print(text)
+    if not quiet:
+        print(text)
+    return parsed
+
+
+def wait(run_id, offset=0, limit=100):
+    while True:
+        run = call("get_query_run", {"run_id": run_id, "wait_seconds": 25, "offset": offset, "limit": limit}, quiet=True)
+        if run["status"] not in ("queued", "running"):
+            print(json.dumps(run, indent=2))
+            return
+        print(f"trybe-data: {run_id} is {run['status']}, waiting", file=sys.stderr)
 
 
 def json_arg(i):
@@ -76,6 +96,27 @@ def main():
         call("list_records", {"resource": sys.argv[2], **json_arg(3)})
     elif cmd == "show" and len(sys.argv) == 4:
         call("show_record", {"resource": sys.argv[2], "id": sys.argv[3]})
+    elif cmd == "query" and len(sys.argv) == 3:
+        call("run_query", {"query": sys.argv[2]})
+    elif cmd == "explain" and len(sys.argv) == 3:
+        call("explain_query", {"query": sys.argv[2]})
+    elif cmd in ("start", "wait") and len(sys.argv) in (3, 4):
+        args = {"query": sys.argv[2]}
+        if len(sys.argv) == 4:
+            args["timeout_seconds"] = int(sys.argv[3])
+        run = call("start_query", args, quiet=cmd == "wait")
+        if cmd == "wait":
+            wait(run["run_id"])
+    elif cmd == "run" and 3 <= len(sys.argv) <= 5:
+        offset = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+        limit = int(sys.argv[4]) if len(sys.argv) > 4 else 100
+        call("get_query_run", {"run_id": sys.argv[2], "wait_seconds": 25, "offset": offset, "limit": limit})
+    elif cmd == "cancel" and len(sys.argv) == 3:
+        call("cancel_query_run", {"run_id": sys.argv[2]})
+    elif cmd == "runs":
+        call("list_query_runs", {})
+    elif cmd == "probe" and len(sys.argv) in (3, 4):
+        call("run_probe", {"probe": sys.argv[2], "arguments": json_arg(3)})
     elif cmd == "call" and len(sys.argv) >= 3:
         call(sys.argv[2], json_arg(3))
     else:

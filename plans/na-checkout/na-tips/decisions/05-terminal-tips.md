@@ -38,6 +38,6 @@ and an inconsistent experience across providers. The order-level version covers 
 ## Evidence
 
 * `app/Payments/AdyenTerminalPaymentService.php:691-704`: the terminal tip is order-level today.
-* Miro: "Let a guest tip each therapist separately" (Medium; 1820 Spa, ID-8695; workshop;
+* Miro: "Let a guest tip each therapist separately" (Medium; one NA site, ID-8695; workshop;
   Boulevard does it), Must, with the note "excluding tip on terminal; split tip only via order".
 * Transcript 14:37-14:43.

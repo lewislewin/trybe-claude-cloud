@@ -4,7 +4,7 @@ Source: NA guest checkout deck, Part 1 (`../na-checkout/sources/`), shared conte
 Linear: https://linear.app/trybe/project/na-tips-f9da14702663 (P-PMAX-484)
 Code map: `sources/code-map.md` · Ticket notes: `../na-checkout/sources/linear-evidence.md`
 Track: defined: the deck decided the defaults (split by value, pre-tax %, tips apart from the service charge) and the code change is known.
-Status: draft, revised 9 Dec 2026 after the MoSCoW meeting. `reconciliation.md` lists what changed; `prd.md` is the current plan
+Status: draft, revised 9 Dec 2026 after the MoSCoW meeting. `01-reconciliation.md` lists what changed; `prd.md` is the current plan
 
 ## The ask in one paragraph
 
@@ -39,7 +39,7 @@ reallocation, and guests to tip in % or $ on the pre-tax value. Measures: manual
 - **Hook points in existing code:** (1) fire `TipAdded` / `TipRemoved` in `OrderService::setTip` / `removeTip`; (2) `TipItems::formatItems` reads stored allocations through the contract when the site has the module on; (3) `OrderTipController` accepts a percentage, worked out on the pre-tax price; (4) staff app tip modal: % quick picks and an override view.
 - **Switch:** a site feature flag, off by default. Off = today's even split at read time, unchanged.
 
-## v1 candidate (revised 9 Dec, see `reconciliation.md`)
+## v1 candidate (revised 9 Dec, see `01-reconciliation.md`)
 
 - **In:** the operator chooses how shared tips split (by service value, default, or even); stored splits with a staff override per tip; tip one therapist at the order ($ or %, its own line, any payment method); % and $ tips at the till on the pre-tax price (15 / 18 / 20, custom, no tip); pay for one guest's share on a group order; the Tips report reads stored splits.
 - **Later (Could):** payroll export (tips + service charge + commission); post-visit tip link / QR; digital signature on the terminal; split one guest's charges across a group; tip chosen at booking; per-guest receipts.

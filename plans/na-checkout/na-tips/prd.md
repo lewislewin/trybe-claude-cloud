@@ -1,6 +1,6 @@
 # NA Tips: PRD
 
-Brief: `00-brief.md` · Reconciliation with the 9 Dec MoSCoW: `reconciliation.md` · Track: defined ·
+Brief: `00-brief.md` · Reconciliation with the 9 Dec MoSCoW: `01-reconciliation.md` · Track: defined ·
 Linear: https://linear.app/trybe/project/naex-tips-f9da14702663 (P-PMAX-484)
 Status: Draft, revised 9 Dec 2026 after the MoSCoW meeting, for product sign-off. Slices are a first guess.
 
@@ -18,7 +18,7 @@ Tips depends on these; their storage and settings belong to NAEX: Charge Types.
 | Term | What it is | Who sets it | Where the money goes | In Tips? |
 |---|---|---|---|---|
 | **Tip** = **gratuity** | Voluntary. The guest chooses whether and how much. One thing with two names | Guest (staff key it in for them) | All to staff. Tip revenue centre, apart from the service charge | Yes: this is all Tips allocates |
-| **Auto-gratuity ("autograt")** | Added automatically, so legally a **service charge** in the US, whatever it's called on the bill | Operator | As a service charge: may have a house share, paid as wages | No: a charge type |
+| **Auto-gratuity ("autograt")** | Added automatically, so legally a **service charge** in the US, whatever it's called on the bill [V: legal] | Operator | As a service charge: may have a house share, paid as wages | No: a charge type |
 | **Mandatory service charge** | Added automatically, operator-set % or amount | Operator | House share and staff share; wages, often taxable | No: a charge type |
 
 Rules that follow:
@@ -38,8 +38,8 @@ Rules that follow:
 | 3 | Who can change a split, until when | Anyone who can take payments, on the order's day; after that, a new permission. Every change keeps who and when. | PMAX-32 |
 | 4 | Tips on items with no therapist | An Unassigned line per site. | PMAX-33 |
 | 5 | Card-reader tips | Order-level, split by the site's rule. Per-therapist on the terminal is **Won't**; guests tip a therapist at the order instead. | MoSCoW (answered); PMAX-34 |
-| 6 | Per-guest checkout | **v1, minimal:** pay for one guest's share on the one order, recorded against the guest. No split basket, no per-guest receipt. | MoSCoW Must; PMAX-21 (reworked), product to confirm |
-| 7 | Default tip prompts | 15 / 18 / 20%, with custom % and $. Per-site presets if time (Should). | MoSCoW Should |
+| 6 | Per-guest checkout | **v1, minimal:** pay for one guest's share on the one order, recorded against the guest. No split basket, no per-guest receipt. | MoSCoW Must [E: 7 sites]; that the minimal form is enough is [H]; PMAX-21 (reworked), product to confirm |
+| 7 | Default tip prompts | 15 / 18 / 20%, with custom % and $. Per-site presets if time (Should). | MoSCoW Should [E: workshop, 2 competitors] |
 
 ## Requirements
 
@@ -77,7 +77,8 @@ Rules that follow:
 
 ## Shape of the build
 
-- **Module:** `app/TipAllocation/`. Contracts `TipSplitter`, `TipAllocations`,
+- **Modules:** `app/TipAllocation/` and `app/GuestPayments/` (pay per guest, its own switch).
+- **TipAllocation:** Contracts `TipSplitter`, `TipAllocations`,
   `TipAllocationSettings`. `SiteTipSplitter` picks `ByValueTipSplitter` or `EvenTipSplitter` by the
   site's rule. `DirectTips` adds a tip for one therapist. `TipAllocationServiceProvider` binds them
   and listens for `TipAdded` / `TipRemoved`.
@@ -86,23 +87,65 @@ Rules that follow:
     for Unassigned, amount, currency, method `by_value` / `even` / `direct` / `override`, created_by).
     An override soft-deletes the old rows, which keeps the audit trail.
   - `tip_allocation_settings`: one row per site (split rule, updated_by). No row means by value.
-  - `payment_guests` (requirement 7, not built yet): payment id, guest id, order id.
+  - `guest_payments`: one row per payment taken for a guest (site, order, guest, payment id
+    unique, amount, created_by). The payment itself is untouched.
 - **What stays in Mongo, and why.** The tip itself stays on the order (`baskets.tips`): its id
   drives revenue lines, refunds, the ledger and Elasticsearch, so moving it isn't cheap. The
   existing tip settings (terminal prompt, exit gate %s, tip wording) stay on `ServiceChargeSettings`,
   which they share with the service charge; moving that document is Charge Types' candidate move.
   Past tips don't need moving: a tip with no stored split is split by the site's rule when the report
   is read. So no existing tip data moves in v1.
-- **Hook points in existing code:** `OrderService::setTip` / `removeTip` fire the events;
-  `TipItems::formatItems` reads stored splits when the switch is on; `OrderTipController` takes a %;
-  staff app tip modal and Service charge and tips settings.
-- **Switch:** site feature `tip_allocation`, off by default. Off-path test on the Tips report.
+- **GuestPayments:** contract `GuestPaymentLinks`, `GuestShares` (what each guest owes),
+  `GuestPaymentsServiceProvider`. Read and link endpoints only; no payment code changes.
+- **Hook points in existing shop files (all one or two lines):**
+  - `OrderService::setTip` / `removeTip`: fire `TipAdded` / `TipRemoved`.
+  - `TipItems::formatItems`: read stored splits through the contract when the switch is on.
+  - `OrderTipController`: accept `percentage` and `declined` when the switch is on.
+  - `bootstrap/providers.php`: register the two providers.
+- **Hook points in existing app files:**
+  - `OrderDetails/components/TipModal.tsx`: % choices, the split rows and the "Tip one therapist"
+    option. In the build this becomes a slot that renders `TipSplit/` components, so the modal
+    itself only gains the slot.
+  - `Overview/components/PaymentsSection/PaymentsSection.tsx`: one `<PayForGuestButton />` next to
+    Add payment.
+  - `Settings/Orders/ServiceCharge/index.tsx`: one `<TipSplitRuleSetting />`.
+  - New code lives in `OrderDetails/components/TipSplit/`, `OrderDetails/components/GuestPayments/`,
+    `Settings/Orders/ServiceCharge/TipSplitRuleSetting.tsx`, `api/tip-split.ts`, `api/guest-payments.ts`,
+    using the `src/ui/components` primitives. Each renders nothing when its endpoint 404s (switch off).
+- **Switches:** site features `tip_allocation` and `guest_payments`, off by default. Off-path tests
+  on the Tips report and on every new endpoint.
 
-## Prototype status (`prototype/na-tips`, draft PR trybeapp/trybe#3182)
+## Prototype status (draft PR trybeapp/trybe#3220, on top of #3182)
 
-Built: requirements 1-6, 9-11, behind the switch, with feature tests and a seeded demo order.
-Not built: requirement 7 (pay per guest), requirement 8 (exit gate per guest by the site's rule), per-site tip presets,
-locales other than English.
+Built: requirements 1-7 and 9-11, behind the switches, with feature tests and a seeded demo
+(`dev:seed:na-tips-demo`: a till order, a paid tipped order, and a two-guest order).
+Not built: requirement 8 (exit gate per guest by the site's rule); pay per guest with the card
+reader, saved card or pay by link (manual and custom payment types only); order-level service
+charge and discounts in a guest's share; per-site tip presets; locales other than English.
+
+## Work split: design and engineering (candidate slices, not issues)
+
+**Design**
+| # | Piece | Question to settle |
+|---|---|---|
+| D1 | Split rule setting on Service charge and tips | Wording of the two rules and their worked examples; where it sits on the page |
+| D2 | Tips modal: % choices, "Tip one therapist", split rows | One modal or two steps? How staff see "for Peter" vs "for the order" |
+| D3 | Change split editor | $ / % toggle, the "must add up" state, the after-the-day permission message |
+| D4 | Pay for a guest | Where it lives (payments card, checkout overlay), how a guest's share reads, how "paid" shows |
+| D5 | Tips report columns | Method, changed by / at, Unassigned row |
+
+**Engineering**
+| # | Piece | Depends on |
+|---|---|---|
+| E1 | Module skeletons, tables, switches, off-path tests | — |
+| E2 | Split rule setting and splitters (by value, even), stored splits | E1 |
+| E3 | Tips report reads stored splits | E2 |
+| E4 | % tips at the till (15 / 18 / 20, custom, no tip) | E1, D2 |
+| E5 | Tip one therapist endpoint and modal option | E2, D2 |
+| E6 | Change split with audit and permission | E2, D3 |
+| E7 | Guest shares and guest payments, every payment method | E1, D4 |
+| E8 | Exit gate per guest by the site's rule | E2 |
+| E9 | Translations for every base locale; settings finder catalogue | each UI slice |
 
 ## Slices (first guess, for shaping after sign-off)
 

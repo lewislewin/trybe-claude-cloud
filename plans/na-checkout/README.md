@@ -53,7 +53,7 @@ contracts, provider and MySQL tables, off until a site setting turns it on:
 
 ## 1. NA Tips: every tip reaches the right therapist (deck Part 1)
 
-**v1 (revised after the 9 Dec MoSCoW, see `na-tips/reconciliation.md`):** the operator chooses how a
+**v1 (revised after the 9 Dec MoSCoW, see `na-tips/01-reconciliation.md`):** the operator chooses how a
 shared tip splits (by service value, default, or even), with a $ / % override per tip; a guest can
 tip one therapist at the order; % and $ tips at the till on the pre-tax price; pay for one guest's
 share on a group order. **Later (Could):** payroll export; post-visit tip link / QR; terminal

@@ -217,7 +217,7 @@ On the options map with triggers: all-in prices (legal: a pilot site in an all-i
 charges per order (a pilot resort asks for a facility fee), couples services (ID-8691 tickets), charge on no-show and
 late-cancel fees (payment modes ships automatic fees), presets by operating model (3+ sites set up the same way),
 fixed-amount charge types (operators ask), house share per offering (operators ask), the combined payroll report
-(NA Tips Could; this report gives it per-therapist service charge and house totals by kind, ready to join with tips).
+(NA Tips Could; this report gives it per-therapist service charge and house totals by kind. Each row carries the order, basket item and practitioner ids, so it joins NA Tips' `tip_allocations` on the same keys without new storage).
 
 ## Signals
 

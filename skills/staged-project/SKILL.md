@@ -49,6 +49,7 @@ decides, so stop there and ask.
 | 4 | Videos | `videos/*.mp4`, one user story each | Watch and approve | the `story-videos` skill |
 | 5 | Pitch | Options map doc + stage pitch issue, videos uploaded | Approve, then hand to product | `review.md` |
 | 6 | Build spec | The PRD rewritten as requirements for the approved stage | — | `review.md` (After approval) |
+| 7 | Shape into Linear | Design and engineering tickets, milestones, estimates, cycles, customer needs | Lewis checks the board and the cycle load | `linear-setup.md` |
 
 Several projects from one deck (e.g. `plans/na-checkout/README.md` in this repo): scaffold one slug per
 project, share one `00-shared.md` for context that applies to all, and keep one options map each.
@@ -66,4 +67,7 @@ project, share one `00-shared.md` for context that applies to all, and keep one 
 - Prototypes and builds follow "New work in shop" in `~/.claude/CLAUDE.md`: MySQL for new
   tables, contracts behind a service provider, small hook points in existing code, off by default.
   The brief's "Shape of the build" says how before anything is built.
-- Estimates are appetites ("about two weeks of AI-assisted work"): if it doesn't fit, cut scope.
+- Plans and pitches are estimated as appetites ("about two weeks of AI-assisted work"): if it
+  doesn't fit, cut scope. Tickets get T-shirt sizes (S to XL, never XS), as in `linear-setup.md`.
+- Projects, tickets and milestones in Linear follow `linear-setup.md`: design tickets in the
+  Design team with the prototype link first, stage and MoSCoW milestones, every ticket estimated.

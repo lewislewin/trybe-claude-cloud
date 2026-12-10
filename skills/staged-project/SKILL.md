@@ -70,4 +70,4 @@ project, share one `00-shared.md` for context that applies to all, and keep one 
 - Plans and pitches are estimated as appetites ("about two weeks of AI-assisted work"): if it
   doesn't fit, cut scope. Tickets get T-shirt sizes (S to XL, never XS), as in `linear-setup.md`.
 - Projects, tickets and milestones in Linear follow `linear-setup.md`: design tickets in the
-  Design team with the prototype link first, stage and MoSCoW milestones, every ticket estimated.
+  squad's team with the `Design` label and the designer's structure (prototype link first), stage and MoSCoW milestones, every ticket estimated.

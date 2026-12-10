@@ -13,9 +13,8 @@ Publish only when Lewis asks in the current conversation, as everywhere in this 
 - **Name projects with the words the team already uses**, the section names on the MoSCoW board
   ("Tipping", "Service Charge", "Deposits"), not names made up while splitting an epic ("Charge
   Types", "Payment Modes"). Prefix them with the epic's short name (`NAEX: `).
-- **Teams:** the squad's team (Profitus Maximus) leads, and the Design team is added to every
-  project that has design work. Add it **before** creating or moving a design ticket: a ticket
-  in a team that isn't on the project loses its project.
+- **Teams:** the squad's team (Profitus Maximus) only. Design tickets live in it too (see
+  below), so the Design team isn't added to the project.
 - **Status follows the stage:** Discovery while decisions are open, Shaping once they're settled
   and design is under way, then Building, Rolling out, Released. The parent project is started
   as soon as any child is.
@@ -46,20 +45,50 @@ Must / Should split visible inside the build.
 
 ## Design tickets
 
-- **In the Design team (`DES-`), inside the project.** Create them there; don't create them in
-  the squad's team and move them (moving changes the identifier). Design's work is then visible
-  across squads, and design PRs carry `DES` in their branch names.
-- **The prototype link is the first line**, before anything else:
-  `**Prototype:** [trybeapp/trybe#NNNN](https://github.com/trybeapp/trybe/pull/NNNN) (working code on GitHub you can pull into your own design prototype)`.
-  The designer pulls that code to design from, and Claude reads it when given the ticket.
-  The videos and screenshots further down stay too.
-- Then: what to design, questions to settle, done when, the provisional design (screens from
-  the prototype, "starting point, not the design"), what the prototype got wrong, references.
-- Say where staff **see** the result of the behaviour, not only how it's built: for every
-  calculation (a split, a charge per package item), which screen or report shows it. Designers
-  flag the gaps as comments; fold each one back into this file.
-- Labels `Design` plus the MoSCoW label of the story it serves. Estimates are for a designer.
-  The Design team has no cycles: leave the cycle empty.
+The designer's structure (Rachel, 10 Dec 2026). Follow it exactly.
+
+- **In the squad's team, not the Design team.** The Design team has no cycles, so a ticket there
+  drops out of the sprint. A design ticket is a PMAX ticket with the `Design` label, "Design: " at
+  the start of its title, and the MoSCoW label of the story it serves. Design's load across
+  squads is a filter on the `Design` label.
+- **It blocks the build tickets it designs** (`blocks`), and it's in a cycle like any other
+  ticket, on the Shaping milestone.
+- **The description, in this order:**
+
+  ```
+  **Prototype:** [trybeapp/trybe#NNNN](https://github.com/trybeapp/trybe/pull/NNNN)
+
+  ## Problem
+  2 to 3 sentences: what staff or guests can't do today, or get wrong, and why it matters.
+
+  ## Goal
+  1 to 2 sentences: what's true once it's done.
+
+  ## Success
+  Bigger tickets only (L or more, guest-facing, or about money): one line on what good looks
+  like, plus anything engineering needs to track.
+
+  ## Checklist
+  - **Rough design time:** N days (S about 1, M about 2, L 3 to 4), matching the estimate.
+  - **A better way than the existing pattern?** Name the pattern it would reuse. We don't have
+    to change it, but if we can improve it we should.
+  - **Works the same everywhere it should?** Every place the same thing appears (till, exit
+    gate, card reader, receipts, emails, guest checkout, order page, reports) and what must match.
+  - **Overlaps:** tickets that overlap or could change this one, across sibling projects too,
+    and the order to design them in. Relate them, and order the tickets to match.
+  - **Open questions:** short questions, answered TBC.
+
+  >>> Prototype notes and screens
+  Screenshots, videos, what the prototype got wrong, the MoSCoW sticky, decision tickets.
+  >>>
+  ```
+
+- Short and plain. Put **TBC** rather than guessing: copy, placement or behaviour that only the
+  prototype chose is a starting point, not a decision.
+- Say where staff **see** the result of each calculation (a split, a charge per package item),
+  not only how it's built.
+- The designer adds gaps as comments rather than editing the ticket. Fold each one back into
+  this file.
 
 ## Engineering tickets
 
@@ -79,14 +108,15 @@ Must / Should split visible inside the build.
 - **Priority:** Must High, Should Medium, Could Low. Open decisions and the product review High.
 - **Estimates:** T-shirt sizes, S=2, M=3, L=5, XL=8. S is the smallest; never XS. Estimate with
   AI assistance: read every ticket (description and relations) and size engineering for
-  AI-assisted build plus review and QA, design for a designer. One line of reason each. Split an
+  AI-assisted build plus review and QA, design for a designer (the design ticket's "rough
+  design time" matches it). One line of reason each. Split an
   XL before it goes in a cycle. Open decisions and reviews are S. Give Lewis the totals per
   project (design and engineering apart).
 - **Cycles** (the squad's are monthly): open decisions, reviews and conflict tickets go in the
   current cycle. Build tickets go in cycles by the agreed project order, Musts before Shoulds,
   sized by the estimate totals. Say when a cycle looks overfull rather than quietly spreading it.
-- **Statuses:** a ticket in a cycle is Todo; the rest Backlog. Design tickets due in Shaping are
-  Todo.
+- **Statuses:** a ticket in a cycle is Todo; the rest Backlog. Design tickets go in the cycle
+  before the build tickets they block.
 
 ## Customer needs
 
@@ -101,6 +131,8 @@ be about this project.
 - `save_issue` responses can echo the issue as it was before the update. Check with
   `list_issues` (fields `status`, `priority`, `estimate`, `projectMilestone`, `cycleId`,
   `labels`) rather than trusting the response, and re-apply only what didn't land.
+- Don't move tickets between teams: the identifier changes each time. Create them in the right
+  team.
 - There's no delete: cancel a stray ticket with a comment and take it out of the project.
 - Responses echo full descriptions. For more than a handful of updates, hand an exact list to a
   subagent and have it verify with `list_issues`.

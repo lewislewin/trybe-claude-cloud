@@ -53,11 +53,12 @@ contracts, provider and MySQL tables, off until a site setting turns it on:
 
 ## 1. NA Tips: every tip reaches the right therapist (deck Part 1)
 
-**v1:** an order's tip splits across therapists by service value, with a $ / % override; % and $
-tips at every entry point (POS gets %), on the pre-tax price, with custom and no-tip.
-**Later:** per-guest checkout in a multi-guest order; post-visit tip link / QR; tips-by-staff
-payroll export with an audit trail; merge separately booked guests. **Won't:** one item split
-across payers, pooling rules engine, direct payouts.
+**v1 (revised after the 9 Dec MoSCoW, see `na-tips/01-reconciliation.md`):** the operator chooses how a
+shared tip splits (by service value, default, or even), with a $ / % override per tip; a guest can
+tip one therapist at the order; % and $ tips at the till on the pre-tax price; pay for one guest's
+share on a group order. **Later (Could):** payroll export; post-visit tip link / QR; terminal
+signature. **Won't:** per-therapist tips on the terminal, therapist names on the tip screen, merge
+bookings, tip by retail seller, cash tips, pooling rules engine, direct payouts.
 
 Decision tickets to draft:
 1. Split by value as the default, or an operator choice of value / even?

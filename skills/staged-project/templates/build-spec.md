@@ -22,7 +22,7 @@ Open decision tickets (if any): [links]. The build doesn't start the slices they
 ## Shape of the build
 
 - **Module:** `app/<Feature>/`: contracts, implementations, provider, facade only if several call sites.
-- **MySQL tables:** [table: columns, indexes, ids pointing at Mongo records].
+- **Storage:** [fields on Mongo documents, with casts; MySQL tables only where they gain from relations: columns, indexes, ids pointing at Mongo records].
 - **Hook points in existing code:** [file:line, what it asks the contract]. Count: [n].
 - **Switch:** [site setting / flag], off by default. Off path: [what proves nothing changes].
 

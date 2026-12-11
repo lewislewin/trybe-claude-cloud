@@ -38,25 +38,37 @@ The trybe repo's agent guidance lives in `AGENTS.md`, which Claude Code doesn't 
   `cloud-box` and `scramble-migrate` are overridden by versions in this config repo for this
   environment. Fixes to them go in `/home/user/trybe-claude-cloud/skills/`, not trybe.
 
-## New work in shop: MySQL first, behind contracts, off until turned on
+## New work in shop: data where it belongs, behind contracts, off until turned on
 
-Applies to prototypes and builds alike. Shop's default connection is MongoDB; we're moving to MySQL
-gradually, through new work rather than migrations of old data.
+Applies to prototypes and builds alike. Shop's default connection is MongoDB. MySQL is for data
+that gains from being relational, not a goal in itself: be conservative, and don't move or split
+data just to have it in MySQL.
 
-- **New tables go in MySQL.** A new model gets `#[Connection('mysql')]` (and `#[Table]`,
-  `#[Fillable]`, UUIDs), a MySQL migration, and real foreign keys and indexes between its own
-  tables. A reference to a Mongo record (order, offering, package) is a string id column with an
-  index, named for what it points at (`package_id`). `App\PackageYield\Models\PackageYieldSetting`
-  is the pattern.
-- **Moving existing Mongo data is opt-in and cheap only.** Move a collection to MySQL in the same
-  change only when it's small, owned by the feature you're building, and gains from relations
-  (joins, constraints, reporting). Never move a hot or widely shared collection (baskets, basket
-  items, payments, offerings) as a side effect. When it would help but isn't cheap, say so in the
-  brief or PR as a follow-up.
+- **Data that describes a Mongo document stays on that document.** A setting on a package, a
+  value on a basket item or package item, the evidence for a price: add a field (or a small
+  embedded object) to the document it belongs to, typed with a cast or a value object. It's read
+  with the document, written in the same save, and indexed into Elasticsearch with it, so reports
+  see it for free.
+- **A new MySQL table only when the data stands on its own and gains from relations:** its rows
+  are queried, joined, constrained or reported on apart from any one Mongo document (a log or
+  ledger read across many records, a many-to-many between new things, a site-level setting with
+  its own lifecycle). Then it gets `#[Connection('mysql')]` (and `#[Table]`, `#[Fillable]`,
+  UUIDs), a MySQL migration, real foreign keys and indexes between its own tables, and a string id
+  column with an index for each Mongo record it points at (`package_id`).
+- **Don't split one write across stores.** No transaction spans Mongo and MySQL. If a feature
+  would have to save a Mongo document and a MySQL row together for them to agree, or read MySQL
+  on a hot Mongo path (basket and price rebuilds, availability), keep the data on the document.
+- **Moving existing Mongo data is rare.** Only a small collection the feature owns, that gains
+  clearly from relations, and that's cheap to move. Never a hot or widely shared collection
+  (baskets, basket items, payments, offerings). When a move would help but isn't cheap, say so in
+  the brief or PR as a follow-up, don't do it.
+- When it's unclear, say which store you'd pick and why in the brief or PR, and default to the
+  document.
 - **Each feature is a module.** New code goes in its own namespace (`app/<Feature>/`) with:
   - `Contracts/`: interfaces for everything the rest of shop calls or that has storage
     (`Contracts\PackageYieldSettings`), so storage can change without callers knowing.
-  - Implementations named for how they work (`Repositories\EloquentPackageYieldSettings`).
+  - Implementations named for how they work and where they store (`Repositories\PackageDocumentYieldSettings`,
+    `Repositories\EloquentPackageYieldSettings`).
   - A service provider (`App\Providers\<Feature>ServiceProvider`, in `bootstrap/providers.php`)
     that binds contracts and does any hooking in: `extend()` or decorate an existing binding,
     model events, listeners. Existing classes shouldn't need `new`-ing or editing to opt in.

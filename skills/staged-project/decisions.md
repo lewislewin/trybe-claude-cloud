@@ -15,8 +15,10 @@ decision. Example: [PMAX-13](https://linear.app/trybe/issue/PMAX-13).
      even when you recommend against it.
    - **Recommendation**: one option, why, and "If we go with N, the plan changes: ...".
    - **Evidence**: links (deck slide, tickets, data, code paths).
-3. Storage questions don't get a ticket by default: new tables go in MySQL. Only a proposal to
-   move existing Mongo data does, with its cost and what it gains.
+3. Storage questions don't get a ticket by default: data that describes a Mongo document goes on
+   it. A ticket is needed only for a new MySQL table (say what it gains from relations, and how
+   it avoids a write split across Mongo and MySQL) or for moving existing Mongo data (its cost
+   and what it gains).
 4. Show Lewis the list of titles and recommendations in chat. He may answer some on the spot.
 
 ## Publish (only when Lewis asks)

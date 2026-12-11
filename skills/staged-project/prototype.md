@@ -7,7 +7,8 @@ build: it's evidence for the pitch or product review, on both tracks.
 
 - Branch in `/home/user/trybe` itself (the containers mount it). Use `prototype/<slug>` (ask first on a cloud
   session that may only push the branch it names).
-- Follow "New work in shop" in `~/.claude/CLAUDE.md`: new tables in MySQL, the feature as a
+- Follow "New work in shop" in `~/.claude/CLAUDE.md`: new data on the Mongo document it describes, a MySQL table
+  only where it gains from relations, the feature as a
   module (`app/<Feature>/` with `Contracts/`, implementations, a service provider, a facade only
   where several existing call sites need one), and off until a flag or setting turns it on.
 - Behind a pilot flag (shop's `ShopFeatures` or a per-site/per-offering setting), off by default:
@@ -21,9 +22,10 @@ build: it's evidence for the pitch or product review, on both tracks.
 
 1. The contracts: what the rest of shop asks of the feature, and what it stores.
 2. The data the stage must store for its signals (see the options map's "Signals v1 must
-   collect"): MySQL migrations and models with real foreign keys between the feature's own
-   tables, string ids with indexes for Mongo records. If a small Mongo collection the feature
-   owns would gain from moving to MySQL and it's cheap, propose it in the brief first.
+   collect"): fields on the Mongo documents they describe, typed with casts. A MySQL table only
+   for data that stands on its own and gains from relations, with real foreign keys and string
+   ids with indexes for Mongo records. Moving existing Mongo data is a proposal in the brief
+   first, and rare.
 3. The core rule as a plain class with feature tests that fail without it (trybe's
    no-tautological-tests rule applies).
 4. The staff app surface: settings first (how an operator turns it on), then where staff see it.

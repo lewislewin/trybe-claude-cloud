@@ -20,8 +20,8 @@ tests that cover it.]
 
 ## Shape of the build
 
-- **New MySQL tables:** [what v1 stores, and the Mongo ids it points at]
-- **Mongo to MySQL, if cheap:** [a small collection this feature owns that would gain from moving, or "none"]
+- **New data:** [what v1 stores, and on which Mongo document; a MySQL table only if it gains from relations, and why]
+- **Mongo to MySQL:** ["none", or a small collection this feature owns that clearly gains from moving, and its cost]
 - **Module:** `app/<Feature>/` with contracts [list], provider, facade [only if several call sites]
 - **Hook points in existing code:** [each existing class touched, and the one-line seam]
 - **Switch:** [the flag or setting, off by default]

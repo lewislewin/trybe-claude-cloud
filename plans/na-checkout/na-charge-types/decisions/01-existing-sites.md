@@ -38,3 +38,7 @@ If we go with 1, the plan changes: a one-step "turn on" that copies today's sett
 
 * The decision is written up: question, options, decision, why, who decided and when.
 * Anyone affected has seen it, and the brief, options map and PRD reflect it.
+
+## Status after the MoSCoW meeting (9 Dec 2026)
+
+Still open, and still needed by M1 and M4. Recommendation unchanged; "off by default" (decision 09) applies only to sites with no service charge today.

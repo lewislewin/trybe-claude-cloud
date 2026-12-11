@@ -34,3 +34,7 @@ If we go with 2, the plan changes: nothing; the fee goes on the options map as "
 
 * The decision is written up: question, options, decision, why, who decided and when.
 * Anyone affected has seen it, and the brief, options map and PRD reflect it.
+
+## Status after the MoSCoW meeting (9 Dec 2026)
+
+Answered: Later. No sticky asked for it. The kind column takes it as a new enum case (decision 08).

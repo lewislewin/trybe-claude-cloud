@@ -15,41 +15,45 @@ Operators choose how each offering is paid for, without a tech ticket, and fees 
 ```mermaid
 flowchart TD
     O([Outcome: the right payment mode per offering, fees collected])
-    V1["v1: mode per offering, site default self-serve,<br/>policy accepted and stored"]
+    V1["v1: partial deposits off the bill, mode per offering,<br/>site default self-serve, group deposit"]
     O --> V1
 
     V1 -->|"no-show / late-cancel baseline set; Adyen confirms no-show charges"| F["Stage 2: automatic tiered fees<br/>to the saved card"]
     F -->|"with fees"| SC["Guest self-cancel with a deposit<br/>(refund inside window)"]
-    F -->|"with fees"| PP["Policy text per mode"]
-    V1 -->|"group bookings ask"| GD["Group deposits, longer windows"]
+    F -->|"with fees"| PP["Policy acceptance stored,<br/>policy text per mode"]
+    F -->|"fees need a written policy, or operators ask"| PT["Pre-fill cancellation terms"]
+    V1 -->|"operators ask"| GW["Longer cancellation window for groups"]
     V1 -->|"operators ask"| CC["Cancel to credit"]
-    V1 -->|"yield work ships"| PK["Peak-time payment rules"]
+    V1 -->|"onboarding asks"| SP["Presets by segment"]
     V1 -->|"pilot works, no support issues"| G["Enable for every site"]
 
     classDef next fill:#dbeafe,stroke:#1d4ed8;
     classDef open fill:#f4f4f5,stroke:#71717a;
     class V1 next;
-    class F,SC,PP,GD,CC,PK,G open;
+    class F,SC,PP,PT,GW,CC,SP,G open;
 ```
 
 ## Branches
 
 | Branch | Status | Trigger | Where we see it | Source |
 | -- | -- | -- | -- | -- |
-| **v1** | Next | Product signs off the PRD | — | PRD, PMAX-22, PMAX-35 to PMAX-38 |
-| Stage 2: automatic tiered fees | Open | Baseline of cancellations and no-shows per mode; Adyen accepts the no-show transaction type | v1 signals; Dan | ID-8768, ID-8806 |
+| **v1** | Next | Product signs off the PRD | — | PRD, MoSCoW 9 Dec (Musts and Shoulds), PMAX-22, PMAX-35 to PMAX-37 |
+| Stage 2: automatic tiered fees | Open (Should on the board) | Baseline of cancellations and no-shows per mode; Adyen accepts the no-show transaction type | v1 signals; Dan | ID-8768, ID-8806, MoSCoW |
 | Guest self-cancel with a deposit | Open | With fees | — | PMAX-37 |
-| Policy text per mode | Open | With fees | — | PMAX-38 |
-| Group deposits, longer windows | Open | Group bookings ask | Requests | Deck Part 2 |
-| Cancel to credit | Open | Operators ask | Requests | Deck Part 2 |
-| Peak-time payment rules | Open | Yield work ships | — | Deck Part 2 |
+| Policy acceptance stored, policy text per mode | Open (Won't Q4) | With fees | — | PMAX-38, MoSCoW |
+| Pre-fill cancellation terms | Open (Could) | Fees need a written policy, or more operators ask | Requests | MoSCoW |
+| Longer cancellation window for groups | Open (Could) | Operators ask | Requests | MoSCoW |
+| Cancel to credit | Open (Could) | Operators ask | Requests | MoSCoW |
+| Presets by segment | Open | Onboarding asks; the mode signal shows segments cluster | v1 signals | MoSCoW |
+| Group deposits | Done in v1 (Should) | — | — | MoSCoW |
+| Peak-time payment rules | Dropped (Won't) | — | — | MoSCoW: complexity for little impact, not NA-specific |
 | Enable for every site | Open | Pilot: no support issues for (to set) weeks | Signals below | — |
 
 ## Signals v1 must collect
 
 * Mode per offering and changes over time; bookings by mode
 * Deposits taken; guarantees saved and later charged
-* Policy acceptances
+* Group deposits taken (bookings with `group_deposit`)
 * Cancellations and no-shows per mode (the baseline for fees)
 * Tech tickets to switch mode
 

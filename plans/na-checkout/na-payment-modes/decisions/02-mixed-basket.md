@@ -1,6 +1,8 @@
 <!-- Linear: https://linear.app/trybe/issue/PMAX-22 -->
 # What does a basket with mixed payment modes take?
 
+**Status after MoSCoW (9 Dec 2026): still open** (not discussed). Recommendation unchanged; the group deposit raises an item's share and never lowers it.
+
 ## Question
 
 When a basket holds offerings with different modes (a prepaid sauna and a guaranteed massage), what is charged when the guest books?

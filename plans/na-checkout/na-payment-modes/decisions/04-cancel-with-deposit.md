@@ -1,6 +1,8 @@
 <!-- Linear: https://linear.app/trybe/issue/PMAX-37 -->
 # Can a guest cancel online after paying a deposit?
 
+**Status after MoSCoW (9 Dec 2026): still needed.** Partial deposits are now a Must, so deposits switch off self-cancel for those orders. Option 1 for v1 needs product's sign-off.
+
 ## Question
 
 When a guest has paid a deposit, can they cancel the booking themselves online, and what happens to the deposit?

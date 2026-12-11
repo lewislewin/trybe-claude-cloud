@@ -1,6 +1,8 @@
 <!-- Linear: https://linear.app/trybe/issue/PMAX-36 -->
 # What does a card guarantee save the card for?
 
+**Status after MoSCoW (9 Dec 2026): still open, small.** Card guarantee stays in v1 inside "default payment mode by segment" (Should). Option 1 for v1; Dan to confirm reports. The fee cap moves with stage 2.
+
 ## Question
 
 When a guest guarantees a booking with a card, what amount is the saved card "for": the item's full price, the most a fee could be, or no amount at all?

@@ -25,23 +25,27 @@ Publish only when Lewis asks in the current conversation, as everywhere in this 
   documents, linked in one "Planning docs" line near the top of the description. When the scope
   changes, the description's scope section changes in the same pass.
 
-## Milestones: stages and MoSCoW together
+## Milestones: outcomes, in the order they happen
 
-Every project gets these seven, with target dates:
+Milestones say what happens in what order, each named for what's true once it's done. MoSCoW is a
+scoping tool: it stays in the PRD and the review, and on tickets as labels, not as milestones.
+AYM: Packages is the example, as set up on 11 Dec 2026:
 
 | Milestone | Holds | Done when |
 |---|---|---|
 | Discovery | Decision tickets and the product review | Decisions settled, review signed off |
 | Shaping | Design tickets | Designs agreed with engineering |
-| Build: Musts | Engineering tickets labelled Must | Every Must built, behind the switch, off by default |
-| Build: Shoulds | Engineering tickets labelled Should | The Shoulds built |
-| Coulds | Tickets labelled Could (no date) | Picked up only if time allows |
-| Rolling out | Pilot tickets | On for pilot sites, feedback collected |
-| Released | Release tickets | Available to every site that wants it |
+| Pilot-ready | The Musts | A pilot site can switch it on (behind the switch, off by default) |
+| Pilot live | Pilot tickets: pick sites, worked examples, help guide, switch on | On for the pilot sites, and someone reads the signals each week |
+| *the next outcome* (AYM: "Quiet slots and dashboard") | The Shoulds | Named for what they add |
+| Later | The Coulds, no date | Picked up only when the pilot or the options map gives a reason |
+| Released | The release ticket | Available to every site that wants it |
 
-Every ticket is on exactly one milestone. Coulds stays, even empty, so the board shows the lane.
-This gives the Gantt-style view (AYM: Packages is the example): stages left to right, with the
-Must / Should split visible inside the build.
+- Name the middle milestones for the project's own outcomes. Each milestone's description says
+  in one sentence what "done" means.
+- Every ticket is on exactly one milestone. Later stays, even when empty.
+- Linear's API can't reorder milestones. Create them in order. To reorder existing ones, rename
+  them in place and move the tickets to match.
 
 ## Design tickets
 
@@ -92,6 +96,9 @@ The designer's structure (Rachel, 10 Dec 2026). Follow it exactly.
 
 ## Engineering tickets
 
+- **The description follows `engineering-tickets.md`**: a plain "why" first, behaviour as rules,
+  notes on traps checked in the prototype or today's code, checks that can fail, and Agent notes
+  as "where to look".
 - In the squad's team, labels `Feature` plus one MoSCoW label (`Must`, `Should` or `Could`; the
   MoSCoW group is single-select).
 - **Decision tickets carry `Decision` only**, never a MoSCoW label. Answered ones are Done;
@@ -113,10 +120,15 @@ The designer's structure (Rachel, 10 Dec 2026). Follow it exactly.
   XL before it goes in a cycle. Open decisions and reviews are S. Give Lewis the totals per
   project (design and engineering apart).
 - **Cycles** (the squad's are monthly): open decisions, reviews and conflict tickets go in the
-  current cycle. Build tickets go in cycles by the agreed project order, Musts before Shoulds,
-  sized by the estimate totals. Say when a cycle looks overfull rather than quietly spreading it.
-- **Statuses:** a ticket in a cycle is Todo; the rest Backlog. Design tickets go in the cycle
-  before the build tickets they block.
+  current cycle. Build tickets go in cycles by the agreed project order, sized by the estimate
+  totals. Say when a cycle looks overfull rather than quietly spreading it.
+- **Statuses: Todo means ready to pull, Backlog means not committed yet.** Only the current
+  milestone's tickets are Todo, in a cycle. Later milestones' tickets stay in Backlog, with no
+  cycle, until the milestone before them is done. Then the team's "ready to pull" view never shows
+  a Should while Musts are left. Design tickets go in the cycle before the build tickets they
+  block.
+- **Real dependencies are `blockedBy` relations.** Don't add gate tickets ("Musts done") to hold
+  a group back: Backlog does that.
 
 ## Customer needs
 

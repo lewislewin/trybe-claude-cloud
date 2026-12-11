@@ -43,6 +43,6 @@ stale content can duplicate sections).
 
 1. Set the branch to Next on the options map with a link to the pitch.
 2. Rewrite the PRD as the stage's build spec (requirements, modules, testing) and break it into
-   issues with the `issues` skill, set up in Linear as in `linear-setup.md` (teams, milestones,
-   estimates, cycles).
+   issues with the `issues` skill, each written as in `engineering-tickets.md`, set up in Linear
+   as in `linear-setup.md` (teams, milestones, estimates, cycles).
 3. When the stage ships, check its signals and pick the next branch with a new pitch.

@@ -49,7 +49,7 @@ decides, so stop there and ask.
 | 4 | Videos | `videos/*.mp4`, one user story each | Watch and approve | the `story-videos` skill |
 | 5 | Pitch | Options map doc + stage pitch issue, videos uploaded | Approve, then hand to product | `review.md` |
 | 6 | Build spec | The PRD rewritten as requirements for the approved stage | — | `review.md` (After approval) |
-| 7 | Shape into Linear | Design and engineering tickets, milestones, estimates, cycles, customer needs | Lewis checks the board and the cycle load | `linear-setup.md` |
+| 7 | Shape into Linear | Design and engineering tickets, milestones, estimates, cycles, customer needs | Lewis checks the board and the cycle load | `linear-setup.md`, `engineering-tickets.md` |
 
 Several projects from one deck (e.g. `plans/na-checkout/README.md` in this repo): scaffold one slug per
 project, share one `00-shared.md` for context that applies to all, and keep one options map each.
@@ -64,10 +64,16 @@ project, share one `00-shared.md` for context that applies to all, and keep one 
 - On the staged track the prototype is evidence for the pitch, not the build. Its PR says "prototype, not for merging".
 - Customer names, revenue figures and anything from production data stay in Linear and `.scratch/`,
   never in this repo or the trybe repo.
-- Prototypes and builds follow "New work in shop" in `~/.claude/CLAUDE.md`: MySQL for new
-  tables, contracts behind a service provider, small hook points in existing code, off by default.
+- Prototypes and builds follow "New work in shop" in `~/.claude/CLAUDE.md`: data on the
+  document it describes, MySQL only where it gains from relations, contracts behind a service provider, small hook points in existing code, off by default.
   The brief's "Shape of the build" says how before anything is built.
 - Plans and pitches are estimated as appetites ("about two weeks of AI-assisted work"): if it
   doesn't fit, cut scope. Tickets get T-shirt sizes (S to XL, never XS), as in `linear-setup.md`.
 - Projects, tickets and milestones in Linear follow `linear-setup.md`: design tickets in the
-  squad's team with the `Design` label and the designer's structure (prototype link first), stage and MoSCoW milestones, every ticket estimated.
+  squad's team with the `Design` label and the designer's structure (prototype link first),
+  outcome milestones in order (MoSCoW stays as labels), later milestones in Backlog, every ticket
+  estimated.
+- Engineering tickets follow `engineering-tickets.md`: a plain "why" first, behaviour as rules,
+  notes on traps checked in the prototype or today's code, checks that can fail. The prototype's
+  class names are "where to look", never requirements. To bring an existing project's tickets up
+  to this, use the `flesh-out-project` skill.

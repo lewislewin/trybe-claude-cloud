@@ -31,7 +31,7 @@ and move the project to staged: change the `Track:` line and write the decision 
 | 4 | Prototype | As `prototype.md`: a `prototype/<slug>` branch, draft PR not for merging, behind a switch, seeded demo data | Lewis steers |
 | 5 | Videos | One per user story plus a code walkthrough (`story-videos`), uploaded to the review ticket | Lewis watches |
 | 6 | Product review | One review issue (like PMAX-20) linking the PRD, the decision tickets, the prototype and the videos, with the design questions to discuss | Product signs off; design agrees the screens |
-| 7 | Shape | After sign-off: update the PRD with the answers, then cut it into vertical slices and one Linear issue per slice (the `issues` skill), set up as in `linear-setup.md` | — |
+| 7 | Shape | After sign-off: update the PRD with the answers, then cut it into vertical slices and one Linear issue per slice (the `issues` skill), each written as in `engineering-tickets.md` and set up as in `linear-setup.md` | — |
 | 8 | Build | The real build on a fresh branch from `main`, slice by slice, tests first, behind the switch. The prototype is a reference, not the base | Lewis reviews each PR |
 
 ## How it differs from the staged track
